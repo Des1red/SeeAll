@@ -1,0 +1,464 @@
+/* =========================================
+   SETTINGS BUTTON
+========================================= */
+
+#analytics-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  background: transparent;
+  color: var(--text-muted);
+
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+#analytics-settings:hover,
+#analytics-settings[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+/* =========================================
+   SETTINGS PANEL
+========================================= */
+
+#analytics-consent {
+  position: fixed;
+
+  top: calc(
+    var(--masthead-height) +
+    env(safe-area-inset-top, 0px) +
+    var(--space-2)
+  );
+
+  right: max(
+    16px,
+    calc(
+      (100vw - var(--content-width)) / 2 +
+      var(--space-5)
+    ),
+    env(safe-area-inset-right, 0px)
+  );
+
+  z-index: var(--z-privacy);
+
+  width: 360px;
+  max-width: calc(100vw - 32px);
+
+  max-height: calc(
+    100vh - var(--masthead-height) - 32px -
+    env(safe-area-inset-top, 0px)
+  );
+
+  max-height: calc(
+    100dvh - var(--masthead-height) - 32px -
+    env(safe-area-inset-top, 0px)
+  );
+
+  overflow-y: auto;
+
+  padding: var(--space-5);
+
+  background: var(--surface);
+  color: var(--text);
+
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+
+  box-shadow: var(--shadow-floating);
+
+  animation: appear var(--transition-fast);
+}
+
+/* =========================================
+   PANEL HEADER
+========================================= */
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: var(--space-5);
+}
+
+.settings-header h2 {
+  margin: 0;
+
+  font-family: var(--font-editorial);
+  font-size: 29px;
+  font-weight: var(--weight-medium);
+
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.settings-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  background: transparent;
+  color: var(--text-muted);
+
+  border: none;
+  border-radius: var(--radius-sm);
+
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.settings-close:hover {
+  background: var(--surface-2);
+  color: var(--accent-text);
+}
+
+/* =========================================
+   SECTION LABEL
+========================================= */
+
+.settings-eyebrow {
+  margin-bottom: var(--space-4);
+
+  color: var(--accent-text);
+
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: var(--weight-semibold);
+
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* =========================================
+   ANALYTICS
+========================================= */
+
+.settings-analytics-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: var(--space-4);
+
+  margin-bottom: var(--space-3);
+}
+
+.settings-analytics-label {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: var(--space-1);
+}
+
+.settings-label {
+  color: var(--text);
+
+  font-size: 14px;
+  font-weight: var(--weight-medium);
+}
+
+.settings-status {
+  color: var(--text-muted);
+
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+}
+
+.settings-status[data-enabled="true"] {
+  color: var(--success);
+}
+
+.settings-description {
+  margin-bottom: var(--space-5);
+
+  color: var(--text-muted);
+
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* =========================================
+   ANALYTICS SWITCH
+========================================= */
+
+.settings-switch {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 44px;
+
+  padding: 0;
+
+  background: transparent;
+
+  border: none;
+
+  transition: color var(--transition-fast);
+}
+
+.settings-switch::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 9px 0;
+
+  background: var(--surface-hover);
+
+  border: 1px solid var(--border);
+  border-radius: 20px;
+
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+
+.settings-switch-thumb {
+  position: absolute;
+
+  top: 50%;
+  left: 3px;
+
+  width: 20px;
+  height: 20px;
+
+  background: var(--text);
+
+  border-radius: 50%;
+
+  transform: translateY(-50%);
+
+  transition:
+    transform var(--transition),
+    background var(--transition);
+}
+
+.settings-switch[aria-checked="true"]::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-switch[aria-checked="true"]
+.settings-switch-thumb {
+  background: var(--accent-contrast);
+
+  transform:
+    translateX(20px)
+    translateY(-50%);
+}
+
+.settings-switch[aria-checked="true"]:hover::before {
+  background: var(--accent-hover);
+}
+
+/* =========================================
+   EXPANDABLE SECTIONS
+========================================= */
+
+.settings-section {
+  border-top: 1px solid var(--border-soft);
+}
+
+.settings-section-title {
+  display: flex;
+  align-items: center;
+
+  gap: var(--space-3);
+
+  min-height: 52px;
+
+  padding-block: var(--space-3);
+
+  color: var(--text);
+
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+
+  cursor: pointer;
+
+  list-style: none;
+
+  transition: color var(--transition-fast);
+}
+
+.settings-section-title::-webkit-details-marker {
+  display: none;
+}
+
+.settings-section-title::marker {
+  content: "";
+}
+
+.settings-section-title:hover {
+  color: var(--accent-text);
+}
+
+.settings-section-title svg {
+  flex-shrink: 0;
+
+  color: var(--accent);
+}
+
+.settings-section-title svg:last-child {
+  margin-left: auto;
+
+  transition: transform var(--transition-fast);
+}
+
+.settings-section[open]
+.settings-section-title svg:last-child {
+  transform: rotate(90deg);
+}
+
+.settings-section-content {
+  display: flex;
+  flex-direction: column;
+
+  gap: var(--space-3);
+
+  padding:
+    0
+    0
+    var(--space-4)
+    30px;
+}
+
+.settings-section-content p {
+  margin: 0;
+
+  color: var(--text-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   ANALYTICS IDENTIFIER
+========================================= */
+
+.settings-identifier {
+  display: block;
+
+  width: 100%;
+
+  padding: var(--space-3);
+
+  background: var(--surface-2);
+
+  color: var(--accent-text);
+
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+
+  font-family: monospace;
+  font-size: 11px;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.settings-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: var(--space-2);
+
+  min-height: 44px;
+
+  padding: var(--space-2) var(--space-3);
+
+  background: var(--surface-2);
+  color: var(--text);
+
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+
+  font-size: 11px;
+  font-weight: var(--weight-medium);
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.settings-copy:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.settings-copy-status {
+  font-size: 11px;
+}
+
+.settings-copy-status:empty {
+  display: none;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.settings-footer {
+  padding-top: var(--space-4);
+
+  border-top: 1px solid var(--border-soft);
+
+  color: var(--text-muted);
+
+  font-size: 10px;
+  line-height: 1.6;
+
+  text-align: center;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+  #analytics-consent {
+    right: 12px;
+    left: 12px;
+
+    width: auto;
+    max-width: none;
+
+    padding: var(--space-4);
+  }
+
+  .settings-header h2 {
+    font-size: 26px;
+  }
+
+  .settings-section-content {
+    padding-left: 0;
+  }
+}

@@ -1,0 +1,46 @@
+.install-btn {
+  position: fixed;
+
+  bottom: calc(
+    16px +
+    env(safe-area-inset-bottom, 0px)
+  );
+
+  left: max(
+    16px,
+    env(safe-area-inset-left, 0px)
+  );
+
+  z-index: var(--z-floating);
+
+  min-height: 44px;
+
+  padding: var(--space-3) var(--space-4);
+
+  background: var(--accent);
+
+  color: var(--accent-contrast);
+
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+
+  box-shadow: var(--shadow-soft);
+
+  transition: background var(--transition-fast);
+
+  animation: appear var(--transition);
+}
+
+.install-btn:hover {
+  background: var(--accent-hover);
+}
+
+@media (max-width: 360px) {
+  .install-btn {
+    left: 8px;
+    padding-inline: var(--space-3);
+  }
+}

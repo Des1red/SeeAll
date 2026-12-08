@@ -4,10 +4,12 @@ import (
 	"SeeAll/internal/model"
 	"encoding/json"
 	"net/http"
+	"strings"
 )
 
 type Config struct {
-	API string `json:"api"`
+	API       string `json:"api"`
+	Analytics string `json:"analytics"`
 }
 
 func ConfigHandler(runtime model.Runtime) http.HandlerFunc {
@@ -15,20 +17,25 @@ func ConfigHandler(runtime model.Runtime) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		if r.Method != http.MethodGet {
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			http.Error(
+				w,
+				"method not allowed",
+				http.StatusMethodNotAllowed,
+			)
 			return
 		}
 
-		var api string
+		base := runtime.APIProd
 
 		if runtime.Dev {
-			api = runtime.APIDev + "/news"
-		} else {
-			api = runtime.APIProd + "/news"
+			base = runtime.APIDev
 		}
 
+		base = strings.TrimRight(base, "/")
+
 		cfg := Config{
-			API: api,
+			API:       base + "/news",
+			Analytics: base + "/analytics/event",
 		}
 
 		w.Header().Set("Content-Type", "application/json")

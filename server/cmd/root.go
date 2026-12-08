@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"SeeAll/internal/database"
-	"SeeAll/internal/devmode"
 	"SeeAll/internal/metrics"
 	"SeeAll/internal/server"
 )
@@ -13,8 +12,9 @@ func Execute() {
 	validateEnv()
 
 	runtime := buildRuntime()
-	devmode.InitDev(runtime)
 	database.InitializeDB()
+	database.StartCleanup()
+	metrics.StartFlusher()
 	metrics.StartFlusher()
 	startPrewarm()
 	server.Start(runtime)

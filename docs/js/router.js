@@ -1,6 +1,15 @@
 import { render } from "./render.js";
 import { emitError } from "./errors/errors.js";
-import { setView, getView, getRoutes } from "./state.js";
+
+import {
+  setView,
+  getView,
+  getRoutes
+} from "./state.js";
+
+import {
+  trackPageView
+} from "./analytics/tracker.js";
 
 export function initRouter() {
   window.addEventListener("hashchange", route);
@@ -18,13 +27,17 @@ function route() {
 
   if (!routes.includes(hash)) {
     emitError("router", `Unknown route "${hash}"`);
+
     window.location.hash = "daily";
+
     return;
   }
 
   if (hash !== getView()) {
     setView(hash);
   }
+
+  void trackPageView(hash);
 
   render(hash);
 }

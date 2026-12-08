@@ -22,7 +22,10 @@ func InitializeDB() {
 func initdb(path string) error {
 	var err error
 
-	DB, err = sql.Open("sqlite3", path)
+	DB, err = sql.Open(
+		"sqlite3",
+		path+"?_foreign_keys=on",
+	)
 	if err != nil {
 		return err
 	}
@@ -46,13 +49,18 @@ func initdb(path string) error {
 const schemaDir = "internal/database/schema/"
 
 func applySchema() error {
-	// Run schema files
 	if err := execSQLFile(schemaDir + "001_tokens.sql"); err != nil {
 		log.Fatalf("Failed to execute 001_tokens.sql: %v", err)
 	}
+
 	if err := execSQLFile(schemaDir + "002_metrics.sql"); err != nil {
 		log.Fatalf("Failed to execute 002_metrics.sql: %v", err)
 	}
+
+	if err := execSQLFile(schemaDir + "003_analytics.sql"); err != nil {
+		log.Fatalf("Failed to execute 003_analytics.sql: %v", err)
+	}
+
 	return nil
 }
 

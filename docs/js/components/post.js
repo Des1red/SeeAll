@@ -1,42 +1,119 @@
 import { el } from "./dom.js";
 
+import {
+  trackLinkClick
+} from "../analytics/tracker.js";
+
+const dateFormatter = new Intl.DateTimeFormat(
+  "en-GB",
+  {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }
+);
+
 function stripEmojis(text) {
-  return text.replace(/\p{Extended_Pictographic}/gu, "");
+  return String(text ?? "")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .trim();
 }
 
-export function postItem(post) {
-  const date = new Date(post.time * 1000);
-  const timeStr = date.toLocaleString();
+function publicationTime(timestamp) {
+  const date = new Date(Number(timestamp) * 1000);
+
+  if (!Number.isFinite(date.getTime())) {
+    return el("span", {
+      class: "post-meta",
+      text: "Publication time unavailable"
+    });
+  }
+
+  return el("time", {
+    class: "post-meta",
+
+    datetime: date.toISOString(),
+
+    text: dateFormatter.format(date)
+  });
+}
+
+export function postItem(post, category) {
+  const title = stripEmojis(post.title);
+
+  const headlineLink = el("a", {
+    href: post.url,
+
+    target: "_blank",
+    rel: "noopener noreferrer",
+
+    text: title,
+
+    onclick: event => {
+      if (
+        event.button === 0 &&
+        !event.defaultPrevented
+      ) {
+        void trackLinkClick(post, category);
+      }
+    },
+
+    onauxclick: event => {
+      if (
+        event.button === 1 &&
+        !event.defaultPrevented
+      ) {
+        void trackLinkClick(post, category);
+      }
+    }
+  });
+
+  const content = el(
+    "div",
+    { class: "post-content" },
+    [
+      el("span", {
+        class: "post-source",
+        text: post.source
+      }),
+
+      el(
+        "h2",
+        { class: "post-title" },
+        headlineLink
+      ),
+
+      publicationTime(post.time)
+    ]
+  );
 
   const children = [];
 
   if (post.image) {
-  children.push(
+    children.push(
       el("img", {
         class: "post-image",
+
         src: post.image,
-        alt: post.title,
+
+        alt: "",
+
         loading: "lazy",
+        decoding: "async",
+
         referrerpolicy: "no-referrer",
-        onerror: (e) => e.target.remove()
+
+        onerror: event => {
+          event.currentTarget.remove();
+        }
       })
     );
   }
 
-  children.push(
-    el("a", {
-      href: post.url,
-      target: "_blank",
-      text: stripEmojis(post.title)
-    })
-  );
+  children.push(content);
 
-  children.push(
-    el("div", {
-      class: "post-meta",
-      // text: `SeeAll • ${timeStr}`
-      text: `${post.source} • ${timeStr}`
-    })
+  return el(
+    "article",
+    { class: "post" },
+    children
   );
-  return el("div", { class: "post" }, children);
 }

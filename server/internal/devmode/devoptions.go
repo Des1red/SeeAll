@@ -1,15 +1,19 @@
 package devmode
 
 import (
-	"SeeAll/internal/model"
 	"fmt"
+
+	"SeeAll/internal/model"
 )
 
 func InitDev(r model.Runtime) {
+
 	setDev(r.Dev)
+
 	if !isDev() {
 		return
 	}
+
 	fmt.Println("Runtime configuration:")
 	fmt.Println("----------------------")
 
@@ -19,8 +23,9 @@ func InitDev(r model.Runtime) {
 	fmt.Println("DEV_ORIGIN:", r.DevOrigin)
 	fmt.Println("PROD_ORIGIN:", r.ProdOrigin)
 	fmt.Println("PORT:", r.Port)
-	fmt.Println("ADMIN_USER:", r.User)
-	fmt.Println("ADMIN_PASS:", r.Pass)
-	fmt.Println("JWT_SECRET:", r.JWTsecret)
-	fmt.Println("HASH_SALT:", r.HashSalt)
+
+	fmt.Println("ADMIN_USER:", r.User != "")
+	fmt.Println("ADMIN_PASS configured:", r.Pass != "")
+	fmt.Println("JWT_SECRET configured:", r.JWTsecret != "")
+	fmt.Println("HASH_SALT configured:", r.HashSalt != "")
 }

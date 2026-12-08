@@ -1,0 +1,133 @@
+:root {
+  color-scheme: dark;
+
+  /* =========================
+     COLOUR SYSTEM
+  ========================= */
+--bg: #302e2a;
+
+--surface: #292824;
+--surface-2: #383631;
+--surface-hover: #423e37;
+
+--border: #6e6254;
+--border-soft: rgba(233, 223, 206, 0.13);
+
+--text: #e9dfce;
+--text-muted: #c5bbaa;
+
+--accent: #b88a60;
+--accent-text: #d9bd98;
+--accent-hover: #cba47f;
+--accent-contrast: #211e1a;
+
+--success: #b6cbb0;
+--error: #e3b2a5;
+--error-surface: #49332e;
+
+--overlay: rgba(20, 19, 17, 0.65);
+
+/* Layout */
+
+--content-width: 1200px;
+
+--masthead-height: 76px;
+--navigation-height: 0px;
+
+--header-height: calc(
+  var(--masthead-height) +
+  var(--navigation-height)
+);
+
+/* Geometry */
+
+--radius-sm: 3px;
+--radius: 5px;
+--radius-lg: 8px;
+
+/* Shadows */
+
+--shadow-soft:
+  0 4px 12px rgba(0, 0, 0, 0.12);
+
+--shadow-floating:
+  0 12px 32px rgba(0, 0, 0, 0.25);
+
+  /* =========================
+     TYPOGRAPHY
+  ========================= */
+
+  --font-ui:
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+
+  --font-editorial:
+    "Source Serif 4",
+    Georgia,
+    "Times New Roman",
+    serif;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* =========================
+     LAYOUT
+  ========================= */
+
+  --content-width: 1040px;
+
+  --masthead-height: 64px;
+  --navigation-height: 48px;
+
+  --header-height: calc(
+    var(--masthead-height) +
+    var(--navigation-height)
+  );
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* =========================
+     GEOMETRY
+  ========================= */
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  /* Shadows reserved for floating UI */
+
+  --shadow-soft:
+    0 4px 16px rgba(30, 28, 25, 0.12);
+
+  --shadow-floating:
+    0 12px 40px rgba(30, 28, 25, 0.24);
+
+  /* =========================
+     MOTION
+  ========================= */
+
+  --transition-fast: 140ms ease;
+  --transition: 220ms ease;
+
+  /* =========================
+     LAYERING
+  ========================= */
+
+  --z-header: 100;
+  --z-banner: 50;
+  --z-floating: 200;
+  --z-privacy: 300;
+  --z-error: 400;
+}

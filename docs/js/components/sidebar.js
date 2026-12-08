@@ -1,98 +1,120 @@
 import { getRoutes } from "../state.js";
 import { el } from "./dom.js";
-import * as icons from "./icons.js";
 
-const ROUTE_ICONS = {
-  general: icons.iconGeneral,
-  daily: icons.iconNews,
-  greece: icons.iconGreece,
-  tech: icons.iconTech,
-  sports: icons.iconSports,
-  finance: icons.iconFinance
+const ROUTE_LABELS = {
+  daily: "Daily",
+  general: "General",
+  greece: "Greece",
+  tech: "Technology",
+  sports: "Sports",
+  finance: "Finance"
 };
+
+function activeRoute() {
+  const hash = window.location.hash.slice(1);
+
+  return getRoutes().includes(hash)
+    ? hash
+    : "daily";
+}
+
+function syncNavigation() {
+  const route = activeRoute();
+
+  const nav = document.querySelector(".sidebar-nav");
+
+  if (!nav) return;
+
+  let current = null;
+
+  for (const link of nav.querySelectorAll(".sidebar-item")) {
+    if (link.dataset.route === route) {
+      link.setAttribute("aria-current", "page");
+      current = link;
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+
+  if (!current) return;
+
+  const navRect = nav.getBoundingClientRect();
+  const linkRect = current.getBoundingClientRect();
+
+  if (linkRect.left < navRect.left) {
+    nav.scrollLeft += linkRect.left - navRect.left - 16;
+  } else if (linkRect.right > navRect.right) {
+    nav.scrollLeft += linkRect.right - navRect.right + 16;
+  }
+}
 
 export function renderSidebar() {
   const sidebar = document.getElementById("sidebar");
-  sidebar.innerHTML = "";
 
-  /* DESKTOP HOVER — mouse only */
-  sidebar.addEventListener("pointerenter", (e) => {
-    if (e.pointerType === "mouse") {
-      sidebar.classList.add("open");
-    }
-  });
+  if (!sidebar) return;
 
-  sidebar.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") {
-      sidebar.classList.remove("open");
-    }
-  });
+  sidebar.replaceChildren();
 
-  /* MOBILE TAP — toggle on touch, but only on the sidebar background/title
-     not on items (items handle their own tap) */
-  sidebar.addEventListener("touchstart", (e) => {
-    // If sidebar is closed, open it (and block the tap from doing anything else)
-    if (!sidebar.classList.contains("open")) {
-      e.preventDefault();
-      sidebar.classList.add("open");
-    }
-  }, { passive: false });
-
-  /* TITLE */
-  sidebar.appendChild(
-    el("div", { class: "sidebar-title", text: "SeeAll" })
+  const brand = el(
+    "a",
+    {
+      class: "sidebar-title",
+      href: "#daily",
+      "aria-label": "SeeAll home"
+    },
+    el("img", {
+      class: "brand-wordmark",
+      src: "./icons/wordmark-v2.png",
+      alt: "SeeAll.",
+      width: "730",
+      height: "191"
+    })
   );
 
-  const routes = getRoutes();
-  routes.forEach((route) => {
-    const label = route.charAt(0).toUpperCase() + route.slice(1);
-    const iconFn = ROUTE_ICONS[route];
-    const icon = iconFn ? iconFn(18) : null;
+  const nav = el("nav", {
+    class: "sidebar-nav",
+    "aria-label": "News categories"
+  });
 
-    sidebar.appendChild(
-      el(
-        "button",
-        {
-          class: "sidebar-item",
-          onclick: () => {
-            // On mobile, if sidebar isn't open yet this click shouldn't fire navigation
-            // (touchstart handles the open; a second tap navigates)
-            if (!sidebar.classList.contains("open")) return;
-            sidebar.classList.remove("open");
-            window.location.hash = route;
-          }
-        },
-        [
-          icon,
-          el("span", { text: label })
-        ]
-      )
+  for (const route of getRoutes()) {
+    nav.appendChild(
+      el("a", {
+        class: "sidebar-item",
+
+        href: `#${route}`,
+        "data-route": route,
+
+        text: ROUTE_LABELS[route] ?? route
+      })
     );
+  }
+
+  const settingsSlot = el("div", {
+    id: "masthead-settings",
+    class: "masthead-settings"
   });
 
-  /* HINT ICON (visual only) */
-  sidebar.appendChild(
-    el("div", { class: "sidebar-hint" }, [
-      icons.iconSidebarHint(12)
-    ])
+  const masthead = el(
+    "div",
+    { class: "masthead-inner" },
+    [
+      brand,
+      nav,
+      settingsSlot
+    ]
   );
-}
 
-export function sidebarCloseLogic() {
-  const sidebar = document.getElementById("sidebar");
-  const overlay = document.getElementById("sidebar-overlay");
-  if (!sidebar || !overlay) return;
+  sidebar.appendChild(masthead);
 
-  const blockWhenOpen = (e) => {
-    if (!sidebar.classList.contains("open")) return;
-    if (sidebar.contains(e.target)) return;
+  window.removeEventListener(
+    "hashchange",
+    syncNavigation
+  );
 
-    // Tap outside sidebar — close it and block the tap
-    sidebar.classList.remove("open");
-    e.preventDefault();
-    e.stopPropagation();
-  };
+  window.addEventListener(
+    "hashchange",
+    syncNavigation
+  );
 
-  document.addEventListener("touchstart", blockWhenOpen, { capture: true, passive: false });
-  document.addEventListener("click", blockWhenOpen, { capture: true });
+  syncNavigation();
 }

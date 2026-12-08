@@ -5,7 +5,9 @@ import (
 	"SeeAll/internal/model"
 	"SeeAll/internal/sources"
 	"log"
+	"net/netip"
 	"os"
+	"strings"
 	"sync"
 )
 
@@ -15,6 +17,48 @@ func getPort() string {
 		return "8080"
 	}
 	return port
+}
+
+func trustedProxyCIDRs() []netip.Prefix {
+
+	value := strings.TrimSpace(
+		os.Getenv("TRUSTED_PROXY_CIDRS"),
+	)
+
+	if value == "" {
+		return nil
+	}
+
+	result := make([]netip.Prefix, 0)
+
+	for _, item := range strings.Split(value, ",") {
+
+		prefix, err := netip.ParsePrefix(
+			strings.TrimSpace(item),
+		)
+
+		if err != nil {
+
+			log.Fatal(
+				"Invalid TRUSTED_PROXY_CIDRS entry",
+			)
+		}
+
+		if prefix.Bits() == 0 ||
+			prefix.Addr().Is4In6() {
+
+			log.Fatal(
+				"Unsafe TRUSTED_PROXY_CIDRS entry",
+			)
+		}
+
+		result = append(
+			result,
+			prefix.Masked(),
+		)
+	}
+
+	return result
 }
 
 func validateEnv() {
@@ -64,16 +108,17 @@ func validateEnv() {
 func buildRuntime() model.Runtime {
 
 	return model.Runtime{
-		Dev:        os.Getenv("DEV") == "true",
-		APIDev:     os.Getenv("API_DEV"),
-		APIProd:    os.Getenv("API_PROD"),
-		DevOrigin:  os.Getenv("DEV_ORIGIN"),
-		ProdOrigin: os.Getenv("PROD_ORIGIN"),
-		Port:       ":" + getPort(),
-		User:       os.Getenv("ADMIN_USER"),
-		Pass:       os.Getenv("ADMIN_PASS"),
-		JWTsecret:  os.Getenv("JWT_SECRET"),
-		HashSalt:   os.Getenv("HASH_SALT"),
+		Dev:               os.Getenv("DEV") == "true",
+		APIDev:            os.Getenv("API_DEV"),
+		APIProd:           os.Getenv("API_PROD"),
+		DevOrigin:         os.Getenv("DEV_ORIGIN"),
+		ProdOrigin:        os.Getenv("PROD_ORIGIN"),
+		Port:              ":" + getPort(),
+		User:              os.Getenv("ADMIN_USER"),
+		Pass:              os.Getenv("ADMIN_PASS"),
+		JWTsecret:         os.Getenv("JWT_SECRET"),
+		HashSalt:          os.Getenv("HASH_SALT"),
+		TrustedProxyCIDRs: trustedProxyCIDRs(),
 	}
 }
 

@@ -1,0 +1,193 @@
+#sidebar {
+  position: sticky;
+  top: 0;
+
+  z-index: var(--z-header);
+
+  width: 100%;
+
+  padding-top: env(safe-area-inset-top, 0px);
+
+  background: var(--surface);
+
+  border-bottom: 1px solid var(--accent);
+}
+
+/* Masthead */
+
+.masthead-inner {
+  display: grid;
+
+  grid-template-columns:
+    auto
+    minmax(0, 1fr)
+    auto;
+
+  align-items: center;
+
+  gap: var(--space-5);
+
+  max-width: var(--content-width);
+  min-height: var(--masthead-height);
+
+  margin-inline: auto;
+
+  padding-inline: var(--space-5);
+}
+
+/* Brand */
+
+.sidebar-title {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  padding-right: var(--space-5);
+
+  border-right: 1px solid var(--border);
+
+  text-decoration: none;
+}
+
+.brand-wordmark {
+  display: block;
+
+  width: 156px;
+  height: auto;
+}
+
+/* Navigation */
+
+.sidebar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  gap: clamp(14px, 2.4vw, 32px);
+
+  overflow-x: auto;
+
+  scrollbar-width: none;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.sidebar-item {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  min-height: 48px;
+
+  color: var(--text-muted);
+
+  font-family: var(--font-editorial);
+  font-size: 16px;
+  font-weight: 400;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: color var(--transition-fast);
+}
+
+.sidebar-item::after {
+  content: "";
+
+  position: absolute;
+
+  right: 0;
+  bottom: 5px;
+  left: 0;
+
+  height: 1px;
+
+  background: var(--accent);
+
+  transform: scaleX(0);
+
+  transition: transform var(--transition-fast);
+}
+
+.sidebar-item:hover,
+.sidebar-item[aria-current="page"] {
+  color: var(--accent-text);
+}
+
+.sidebar-item[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.masthead-settings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mobile and tablets */
+
+@media (max-width: 900px) {
+  :root {
+    --masthead-height: 60px;
+    --navigation-height: 44px;
+  }
+
+  .masthead-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    grid-template-areas:
+      "brand settings"
+      "navigation navigation";
+
+    grid-template-rows:
+      var(--masthead-height)
+      var(--navigation-height);
+
+    gap: 0;
+
+    padding-inline: var(--space-4);
+  }
+
+  .sidebar-title {
+    grid-area: brand;
+
+    width: fit-content;
+
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .brand-wordmark {
+    width: 132px;
+  }
+
+  .masthead-settings {
+    grid-area: settings;
+  }
+
+  .sidebar-nav {
+    grid-area: navigation;
+
+    justify-content: flex-start;
+
+    height: 100%;
+
+    gap: var(--space-5);
+
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .sidebar-item {
+    min-height: 40px;
+
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,30 @@
+.feed-loading {
+  display: inline-flex;
+  align-items: center;
+
+  gap: var(--space-3);
+
+  padding-block: var(--space-5);
+
+  color: var(--text-muted);
+
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+}
+
+.feed-loading::before {
+  content: "";
+
+  flex-shrink: 0;
+
+  width: 15px;
+  height: 15px;
+
+  border: 2px solid var(--border);
+  border-top-color: var(--accent-text);
+
+  border-radius: 50%;
+
+  animation: spinner 0.8s linear infinite;
+}

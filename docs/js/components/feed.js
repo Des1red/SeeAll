@@ -1,7 +1,7 @@
 import { el } from "./dom.js";
 import { postItem } from "./post.js";
 
-export function createFeed(body) {
+export function createFeed(body, category) {
 
   let allPosts = [];
   let visible = 0;
@@ -14,7 +14,7 @@ export function createFeed(body) {
     const next = allPosts.slice(visible, visible + STEP);
 
     for (const post of next) {
-      body.appendChild(postItem(post));
+      body.appendChild(postItem(post, category));
     }
 
     visible += next.length;

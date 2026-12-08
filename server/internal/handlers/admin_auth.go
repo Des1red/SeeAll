@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"SeeAll/internal/model"
+	"log"
 	"net/http"
+	"time"
 
 	"github.com/Des1red/goauthlib/goauth"
 )
@@ -13,9 +15,27 @@ type adminCreds struct {
 }
 
 func AdminLogin(runtime model.Runtime) http.HandlerFunc {
+
+	limiter := &loginLimiter{}
+
 	return func(w http.ResponseWriter, r *http.Request) {
+
+		adminSecurityHeaders(w)
 		if r.Method == http.MethodGet {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set(
+				"Content-Security-Policy",
+
+				"default-src 'none'; "+
+					"style-src 'unsafe-inline'; "+
+					"frame-ancestors 'none'; "+
+					"base-uri 'none'; "+
+					"form-action 'self'",
+			)
+			w.Header().Set(
+				"Referrer-Policy",
+				"strict-origin",
+			)
 			w.Write([]byte(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,8 +43,6 @@ func AdminLogin(runtime model.Runtime) http.HandlerFunc {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SeeAll — Login</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap');
-
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
@@ -167,32 +185,157 @@ func AdminLogin(runtime model.Runtime) http.HandlerFunc {
 		}
 
 		if r.Method != http.MethodPost {
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+
+			w.Header().Set(
+				"Allow",
+				"GET, POST",
+			)
+
+			http.Error(
+				w,
+				"method not allowed",
+				http.StatusMethodNotAllowed,
+			)
+
 			return
 		}
 
-		r.Body = http.MaxBytesReader(w, r.Body, 1024)
+		if !adminOriginAllowed(runtime, r) {
+
+			http.Error(
+				w,
+				"origin not allowed",
+				http.StatusForbidden,
+			)
+
+			return
+		}
+
+		if !limiter.allow(time.Now()) {
+
+			w.Header().Set(
+				"Retry-After",
+				"60",
+			)
+
+			http.Error(
+				w,
+				"too many login attempts",
+				http.StatusTooManyRequests,
+			)
+
+			return
+		}
+
+		r.Body = http.MaxBytesReader(
+			w,
+			r.Body,
+			1024,
+		)
+
 		defer r.Body.Close()
 
-		err := r.ParseForm()
-		if err != nil {
-			http.Error(w, "invalid form", http.StatusBadRequest)
+		if err := r.ParseForm(); err != nil {
+
+			http.Error(
+				w,
+				"invalid form",
+				http.StatusBadRequest,
+			)
+
 			return
 		}
 
-		user := r.FormValue("user")
-		pass := r.FormValue("pass")
+		user := r.PostForm.Get("user")
+		pass := r.PostForm.Get("pass")
 
-		if user != runtime.User || pass != runtime.Pass {
-			http.Error(w, "invalid credentials", http.StatusUnauthorized)
+		if !validAdminCredentials(
+			runtime,
+			user,
+			pass,
+		) {
+
+			http.Error(
+				w,
+				"invalid credentials",
+				http.StatusUnauthorized,
+			)
+
 			return
 		}
 
-		goauth.Login(w, goauth.RoleAdmin(), 1)
-		http.Redirect(w, r, "/admin", http.StatusSeeOther)
+		goauth.Login(
+			w,
+			goauth.RoleAdmin(),
+			1,
+		)
+
+		// goauthlib v1.2.3 does not return
+		// errors from Login().
+		if !loginCookiesIssued(w) {
+
+			w.Header().Del("Set-Cookie")
+
+			log.Print(
+				"admin login failed to issue session cookies",
+			)
+
+			http.Error(
+				w,
+				"unable to establish session",
+				http.StatusInternalServerError,
+			)
+
+			return
+		}
+
+		http.Redirect(
+			w,
+			r,
+			"/admin",
+			http.StatusSeeOther,
+		)
 	}
 }
-func AdminLogout(w http.ResponseWriter, r *http.Request) {
-	goauth.Logout(w, r)
-	w.WriteHeader(http.StatusOK)
+func AdminLogout(
+	runtime model.Runtime,
+) http.HandlerFunc {
+
+	return func(w http.ResponseWriter, r *http.Request) {
+
+		adminSecurityHeaders(w)
+
+		if r.Method != http.MethodPost {
+
+			w.Header().Set(
+				"Allow",
+				http.MethodPost,
+			)
+
+			http.Error(
+				w,
+				"method not allowed",
+				http.StatusMethodNotAllowed,
+			)
+
+			return
+		}
+
+		if !adminOriginAllowed(runtime, r) {
+
+			http.Error(
+				w,
+				"origin not allowed",
+				http.StatusForbidden,
+			)
+
+			return
+		}
+
+		goauth.Logout(w, r)
+
+		w.WriteHeader(
+			http.StatusNoContent,
+		)
+	}
 }

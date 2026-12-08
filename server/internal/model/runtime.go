@@ -1,5 +1,7 @@
 package model
 
+import "net/netip"
+
 type Runtime struct {
 	Dev        bool
 	APIDev     string
@@ -13,6 +15,8 @@ type Runtime struct {
 	Pass      string
 	JWTsecret string
 	HashSalt  string
+
+	TrustedProxyCIDRs []netip.Prefix
 }
 
 type FuncUsage struct {

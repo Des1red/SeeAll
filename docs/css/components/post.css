@@ -1,0 +1,252 @@
+.post {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "content";
+
+  align-items: center;
+
+  gap: var(--space-5);
+
+  padding-block: var(--space-5);
+
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.post:last-of-type {
+  border-bottom: none;
+}
+
+/* =========================
+   ARTICLE CONTENT
+========================= */
+
+.post-content {
+  grid-area: content;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  min-width: 0;
+
+  gap: var(--space-2);
+}
+
+.post-source {
+  color: var(--accent-text);
+
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.post-title {
+  color: var(--text);
+
+  font-size: clamp(21px, 2.8vw, 25px);
+  font-weight: var(--weight-medium);
+
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+
+  overflow-wrap: anywhere;
+}
+
+.post-title a {
+  color: inherit;
+  text-decoration: none;
+
+  transition: color var(--transition-fast);
+}
+
+.post-title a:hover {
+  color: var(--accent-text);
+}
+
+.post-title a:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+.post-meta {
+  color: var(--text-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================
+   REGULAR ARTICLE IMAGE
+========================= */
+
+.post:has(> .post-image) {
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 180px);
+
+  grid-template-areas: "content image";
+}
+
+.post-image {
+  grid-area: image;
+
+  width: 100%;
+
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+
+  border-radius: var(--radius-sm);
+
+  background: var(--surface);
+}
+
+/* =========================
+   FEATURED ARTICLE
+========================= */
+
+.page-body > .post:first-of-type:has(> .post-image) {
+  grid-template-columns:
+    minmax(0, 1.1fr)
+    minmax(0, 1fr);
+
+  grid-template-areas: "image content";
+
+  align-items: stretch;
+
+  gap: 0;
+
+  margin-bottom: var(--space-3);
+  padding: 0;
+
+  background: var(--surface);
+
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+
+  overflow: hidden;
+}
+
+.page-body > .post:first-of-type > .post-image {
+  height: 100%;
+
+  min-height: 260px;
+
+  border-radius: 0;
+}
+
+.page-body > .post:first-of-type:has(> .post-image)
+.post-content {
+  justify-content: center;
+
+  gap: var(--space-3);
+
+  padding: var(--space-6);
+}
+
+.page-body > .post:first-of-type:has(> .post-image)
+.post-title {
+  font-size: clamp(26px, 3.3vw, 36px);
+  line-height: 1.17;
+}
+
+.page-body > .post:first-of-type:has(> .post-image)
+.post-source {
+  color: var(--accent);
+}
+
+.post {
+  padding-block: 28px;
+
+  border-bottom-color: var(--border-soft);
+}
+
+.post-title {
+  font-weight: 400;
+
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.post-source {
+  color: var(--accent-text);
+
+  font-size: 10px;
+
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.post-meta {
+  color: var(--text-muted);
+
+  font-size: 11px;
+}
+
+.post-image {
+  border-radius: var(--radius-sm);
+}
+
+.page-body > .post:first-of-type:has(> .post-image) {
+  border-color: var(--border);
+}
+
+.page-body > .post:first-of-type:has(> .post-image)
+.post-source {
+  color: var(--accent-text);
+}
+
+/* =========================
+   MOBILE ARTICLES
+========================= */
+
+@media (max-width: 700px) {
+  .post {
+    gap: var(--space-4);
+  }
+
+  .post:has(> .post-image) {
+    grid-template-columns:
+      minmax(0, 1fr)
+      104px;
+  }
+
+  .post-title {
+    font-size: 21px;
+  }
+
+  .post-image {
+    aspect-ratio: 1 / 1;
+  }
+
+  .page-body > .post:first-of-type:has(> .post-image) {
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-areas:
+      "image"
+      "content";
+  }
+
+  .page-body > .post:first-of-type > .post-image {
+    height: auto;
+    min-height: 0;
+
+    aspect-ratio: 16 / 10;
+  }
+
+  .page-body > .post:first-of-type:has(> .post-image)
+  .post-content {
+    padding: var(--space-5);
+  }
+
+  .page-body > .post:first-of-type:has(> .post-image)
+  .post-title {
+    font-size: 28px;
+  }
+}

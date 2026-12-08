@@ -3,6 +3,7 @@ package store
 import (
 	"SeeAll/internal/database"
 	"database/sql"
+	"time"
 )
 
 type AuthTokenStore struct{}
@@ -25,17 +26,30 @@ func (s *AuthTokenStore) DeleteToken(jti string) error {
 	return err
 }
 
-func (s *AuthTokenStore) TokenExists(jti string) (bool, error) {
-	var exists string
+func (s *AuthTokenStore) TokenExists(
+	jti string,
+) (bool, error) {
 
-	err := database.DB.QueryRow(
-		`SELECT jti FROM tokens WHERE jti = ? LIMIT 1`,
+	var exists int
+
+	err := database.DB.QueryRow(`
+		SELECT 1
+
+		FROM tokens
+
+		WHERE jti = ?
+		AND expires_at > ?
+
+		LIMIT 1
+	`,
 		jti,
+		time.Now().Unix(),
 	).Scan(&exists)
 
 	if err == sql.ErrNoRows {
 		return false, nil
 	}
+
 	if err != nil {
 		return false, err
 	}

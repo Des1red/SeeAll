@@ -17,6 +17,9 @@ function showErrorPopup(text) {
   const popup = document.createElement("div");
   popup.className = "error-popup";
   popup.textContent = text;
+  popup.className = "error-popup";
+  popup.setAttribute("role", "alert");
+  popup.textContent = text;
 
   document.body.appendChild(popup);
 

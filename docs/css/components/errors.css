@@ -1,0 +1,35 @@
+.error-popup {
+  position: fixed;
+
+  right: max(
+    20px,
+    env(safe-area-inset-right, 0px)
+  );
+
+  bottom: calc(
+    80px +
+    env(safe-area-inset-bottom, 0px)
+  );
+
+  z-index: var(--z-error);
+
+  width: max-content;
+  max-width: min(420px, calc(100% - 40px));
+
+  padding: var(--space-4);
+
+  background: var(--error-surface);
+  color: var(--error);
+
+  border: 1px solid var(--error);
+  border-radius: var(--radius);
+
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+
+  overflow-wrap: anywhere;
+
+  box-shadow: var(--shadow-floating);
+
+  animation: appear var(--transition);
+}

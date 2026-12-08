@@ -2,21 +2,62 @@ const SVG_TAGS = new Set([
   "svg","path","circle","rect","line","polyline","polygon","g","text"
 ]);
 const SVG_NS = "http://www.w3.org/2000/svg";
-export function page(title) {
-  const page = document.createElement("div");
+
+export function page(title, category) {
+  const page = document.createElement("section");
+
   page.className = "page";
 
+  const isDaily = category === "daily";
+
+  if (isDaily) {
+    const hero = el(
+      "section",
+      {
+        class: "editorial-hero",
+        "aria-labelledby": "editorial-title"
+      },
+      el(
+        "div",
+        { class: "editorial-content" },
+        [
+          el("span", {
+            class: "editorial-eyebrow",
+            text: "The Daily Edition"
+          }),
+
+          el("h1", {
+            id: "editorial-title",
+            class: "editorial-title",
+            text: "A Wider Perspective on a Changing World"
+          })
+        ]
+      )
+    );
+
+    page.appendChild(hero);
+  }
+
   const header = document.createElement("header");
+
   header.className = "page-header";
 
-  const h = document.createElement("h1");
-  h.className = "page-title-animated";
-  h.textContent = title;
-  h.dataset.text = title;
+  const eyebrow = document.createElement("p");
 
-  header.appendChild(h);
+  eyebrow.className = "page-eyebrow";
+  eyebrow.textContent = "Latest coverage";
+
+  const heading = document.createElement(
+    isDaily ? "h2" : "h1"
+  );
+
+  heading.className = "page-title";
+  heading.textContent = title;
+
+  header.append(eyebrow, heading);
 
   const body = document.createElement("div");
+
   body.className = "page-body";
 
   page.append(header, body);

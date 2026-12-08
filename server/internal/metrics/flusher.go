@@ -1,63 +1,224 @@
 package metrics
 
 import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"log"
+	"sync"
 	"time"
 
 	"SeeAll/internal/database"
 )
 
+const (
+	flushInterval = 10 * time.Second
+	flushTimeout  = 5 * time.Second
+)
+
+var flusherOnce sync.Once
+
 func StartFlusher() {
 
-	go func() {
+	flusherOnce.Do(func() {
 
-		ticker := time.NewTicker(10 * time.Second)
+		go func() {
 
-		for range ticker.C {
+			ticker := time.NewTicker(
+				flushInterval,
+			)
 
-			total, endpoints, visitors := Snapshot()
-			if total == 0 && len(endpoints) == 0 && len(visitors) == 0 {
-				continue
-			}
-			tx, err := database.DB.Begin()
-			if err != nil {
-				continue
-			}
+			defer ticker.Stop()
 
-			// endpoint visits
-			for ep, count := range endpoints {
+			for range ticker.C {
 
-				if count == 0 {
-					continue
+				ctx, cancel := context.WithTimeout(
+					context.Background(),
+					flushTimeout,
+				)
+
+				err := Flush(ctx)
+
+				cancel()
+
+				if err != nil {
+
+					log.Printf(
+						"metrics flush failed; batch restored: %v",
+						err,
+					)
 				}
-
-				tx.Exec(`
-				INSERT INTO endpoint_visits(endpoint, visits)
-				VALUES(?, ?)
-				ON CONFLICT(endpoint)
-				DO UPDATE SET visits = visits + excluded.visits
-				`, ep, count)
 			}
+		}()
+	})
+}
 
-			// total visits
-			if total > 0 {
+func Flush(ctx context.Context) error {
 
-				tx.Exec(`
-				UPDATE totals
-				SET total_visits = total_visits + ?
-				WHERE id = 1
-				`, total)
-			}
+	return pending.flush(
+		ctx,
+		database.DB,
+	)
+}
 
-			// visitors
-			for _, v := range visitors {
+func (a *accumulator) flush(
+	ctx context.Context,
+	db *sql.DB,
+) error {
 
-				tx.Exec(`
-				INSERT OR IGNORE INTO visitors_daily(day, ip_hash)
-				VALUES(date('now'), ?)
-				`, v)
-			}
+	// Prevent concurrent flushes.
+	a.flushMu.Lock()
+	defer a.flushMu.Unlock()
 
-			tx.Commit()
+	snapshot := a.drain()
+
+	if snapshot.empty() {
+		return nil
+	}
+
+	if err := persistBatch(
+		ctx,
+		db,
+		snapshot,
+	); err != nil {
+
+		a.restore(snapshot)
+
+		return err
+	}
+
+	return nil
+}
+
+func persistBatch(
+	ctx context.Context,
+	db *sql.DB,
+	snapshot batch,
+) error {
+
+	if db == nil {
+		return errors.New("metrics database unavailable")
+	}
+
+	tx, err := db.BeginTx(ctx, nil)
+
+	if err != nil {
+		return fmt.Errorf(
+			"begin metrics transaction: %w",
+			err,
+		)
+	}
+
+	defer tx.Rollback()
+
+	for endpoint, count := range snapshot.Endpoints {
+
+		if count == 0 {
+			continue
 		}
-	}()
+
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO endpoint_visits (
+				endpoint,
+				visits
+			)
+
+			VALUES (?, ?)
+
+			ON CONFLICT(endpoint)
+			DO UPDATE SET
+				visits = visits + excluded.visits
+		`,
+			endpoint,
+			count,
+		)
+
+		if err != nil {
+
+			return fmt.Errorf(
+				"persist endpoint metrics: %w",
+				err,
+			)
+		}
+	}
+
+	if snapshot.Total > 0 {
+
+		result, err := tx.ExecContext(ctx, `
+			UPDATE totals
+
+			SET total_visits =
+				total_visits + ?
+
+			WHERE id = 1
+		`,
+			snapshot.Total,
+		)
+
+		if err != nil {
+
+			return fmt.Errorf(
+				"persist total visits: %w",
+				err,
+			)
+		}
+
+		affected, err := result.RowsAffected()
+
+		if err != nil {
+			return err
+		}
+
+		if affected != 1 {
+
+			return errors.New(
+				"metrics totals row is missing",
+			)
+		}
+	}
+
+	for visitor := range snapshot.Visitors {
+
+		_, err := tx.ExecContext(ctx, `
+			INSERT INTO visitors_daily (
+				day,
+				ip_hash
+			)
+
+			VALUES (?, ?)
+
+			ON CONFLICT(day, ip_hash)
+			DO NOTHING
+		`,
+			visitor.Day,
+			visitor.Hash,
+		)
+
+		if err != nil {
+
+			return fmt.Errorf(
+				"persist daily visitors: %w",
+				err,
+			)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+
+		return fmt.Errorf(
+			"commit metrics transaction: %w",
+			err,
+		)
+	}
+	if snapshot.DroppedVisitors > 0 {
+
+		log.Printf(
+			"metrics visitor buffer saturated; "+
+				"%d visitor observations omitted",
+			snapshot.DroppedVisitors,
+		)
+	}
+
+	return nil
 }

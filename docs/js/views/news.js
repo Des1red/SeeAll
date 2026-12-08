@@ -11,30 +11,25 @@ function startFeedPolling({ type, feed, body }) {
   const knownIds = new Set(feed.getPosts().map(p => p.id));
 
   function showNewBanner(count) {
-
-    if (newBanner) return;
-
-    newBanner = el("div", {
+    const label =
+      count === 1
+        ? "Show 1 new article"
+        : `Show ${count} new articles`;
+  
+    if (newBanner) {
+      newBanner.textContent = label;
+      return;
+    }
+  
+    newBanner = el("button", {
       class: "new-post-banner",
-      text: `▲ ${count} new posts`
+      type: "button",
+      text: label
     });
 
-    newBanner.onclick = () => {
-
-      feed.appendNew(pendingNew);
-
-      for (const p of pendingNew) {
-        knownIds.add(p.id);
-      }
-
-      pendingNew = [];
-
-      newBanner.remove();
-      newBanner = null;
-    };
 
     body.prepend(newBanner);
-  }
+}
 
 async function pollUpdates() {
 
@@ -61,7 +56,7 @@ async function pollUpdates() {
 
   pendingNew = [...fresh, ...pendingNew];
 
-  showNewBanner(fresh.length);
+  showNewBanner(pendingNew.length);
 }
 async function loop() {
     await pollUpdates();  // immediate check
@@ -84,12 +79,18 @@ async function loop() {
 
 export async function renderNews(app, { title, type, loading, polling = false }) {
 
-  const { page: layout, body } = page(title);
+  const { page: layout, body } = page(title, type);
 
-  body.appendChild(el("p", { text: loading }));
+  body.appendChild(
+    el("p", {
+      class: "feed-loading",
+      role: "status",
+      text: loading
+    })
+  );
   app.appendChild(layout);
 
-  const feed = createFeed(body);
+  const feed = createFeed(body, type);
 
   const posts = await fetchByType(type);
   if (!posts) return;

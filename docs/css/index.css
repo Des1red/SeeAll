@@ -1,0 +1,14 @@
+@import "./fonts.css";
+@import "./theme.css";
+@import "./reset.css";
+@import "./typography.css";
+@import "./layout.css";
+@import "./animations.css";
+
+@import "./components/sidebar.css";
+@import "./components/post.css";
+@import "./components/feed.css";
+@import "./components/loading.css";
+@import "./components/errors.css";
+@import "./components/install.css";
+@import "./components/privacy.css";

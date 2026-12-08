@@ -3,79 +3,176 @@ package metrics
 import (
 	"sync"
 	"sync/atomic"
+	"time"
 )
 
-var activeConnections int64
-var totalVisits int64
+var activeConnections atomic.Int64
 
-var endpointVisits = make(map[string]int64)
-var mu sync.Mutex
-var visitors = make(map[string]struct{})
+var pending = newAccumulator()
+
+const maxPendingVisitors = 50000
+
+type dailyVisitor struct {
+	Day  string
+	Hash string
+}
+
+type batch struct {
+	Total           int64
+	Endpoints       map[string]int64
+	Visitors        map[dailyVisitor]struct{}
+	DroppedVisitors int64
+}
+
+func (b *batch) addVisitor(visitor dailyVisitor) {
+
+	if visitor.Hash == "" {
+		return
+	}
+
+	if _, exists := b.Visitors[visitor]; exists {
+		return
+	}
+
+	if len(b.Visitors) >= maxPendingVisitors {
+
+		b.DroppedVisitors++
+
+		return
+	}
+
+	b.Visitors[visitor] = struct{}{}
+}
+
+func newBatch() batch {
+
+	return batch{
+		Endpoints: make(map[string]int64),
+		Visitors:  make(map[dailyVisitor]struct{}),
+	}
+}
+
+func (b batch) empty() bool {
+
+	return b.Total == 0 &&
+		len(b.Endpoints) == 0 &&
+		len(b.Visitors) == 0
+}
+
+type accumulator struct {
+	mu      sync.Mutex
+	flushMu sync.Mutex
+
+	pending batch
+}
+
+func newAccumulator() *accumulator {
+
+	return &accumulator{
+		pending: newBatch(),
+	}
+}
+
+func (a *accumulator) record(
+	endpoint string,
+	hash string,
+	now time.Time,
+) {
+
+	visitor := dailyVisitor{
+		Day:  now.UTC().Format("2006-01-02"),
+		Hash: hash,
+	}
+
+	a.mu.Lock()
+	defer a.mu.Unlock()
+
+	a.pending.Total++
+
+	a.pending.Endpoints[endpoint]++
+
+	a.pending.addVisitor(visitor)
+}
+
+func (a *accumulator) drain() batch {
+
+	a.mu.Lock()
+	defer a.mu.Unlock()
+
+	snapshot := a.pending
+
+	a.pending = newBatch()
+
+	return snapshot
+}
+
+func (a *accumulator) restore(snapshot batch) {
+
+	a.mu.Lock()
+	defer a.mu.Unlock()
+
+	a.pending.Total += snapshot.Total
+
+	for endpoint, count := range snapshot.Endpoints {
+
+		a.pending.Endpoints[endpoint] += count
+	}
+
+	a.pending.DroppedVisitors += snapshot.DroppedVisitors
+
+	for visitor := range snapshot.Visitors {
+
+		a.pending.addVisitor(visitor)
+	}
+}
+
+func RecordRequest(
+	endpoint string,
+	hash string,
+	now time.Time,
+) {
+
+	pending.record(
+		endpoint,
+		hash,
+		now,
+	)
+}
 
 func IncActive() {
-	atomic.AddInt64(&activeConnections, 1)
+	activeConnections.Add(1)
 }
 
 func DecActive() {
-	atomic.AddInt64(&activeConnections, -1)
-}
-
-func IncTotal() {
-	atomic.AddInt64(&totalVisits, 1)
-}
-
-func IncEndpoint(endpoint string) {
-	mu.Lock()
-	endpointVisits[endpoint]++
-	mu.Unlock()
+	activeConnections.Add(-1)
 }
 
 func Active() int64 {
-	return atomic.LoadInt64(&activeConnections)
+	return activeConnections.Load()
 }
 
 func Total() int64 {
-	return atomic.LoadInt64(&totalVisits)
+
+	pending.mu.Lock()
+	defer pending.mu.Unlock()
+
+	return pending.pending.Total
 }
 
 func Endpoints() map[string]int64 {
-	mu.Lock()
-	defer mu.Unlock()
 
-	copy := make(map[string]int64, len(endpointVisits))
-	for k, v := range endpointVisits {
-		copy[k] = v
+	pending.mu.Lock()
+	defer pending.mu.Unlock()
+
+	result := make(
+		map[string]int64,
+		len(pending.pending.Endpoints),
+	)
+
+	for endpoint, count := range pending.pending.Endpoints {
+
+		result[endpoint] = count
 	}
 
-	return copy
-}
-
-func IncVisitor(hash string) {
-	mu.Lock()
-	visitors[hash] = struct{}{}
-	mu.Unlock()
-}
-
-func Snapshot() (int64, map[string]int64, []string) {
-
-	total := atomic.SwapInt64(&totalVisits, 0)
-
-	mu.Lock()
-
-	endpoints := make(map[string]int64, len(endpointVisits))
-	for k, v := range endpointVisits {
-		endpoints[k] = v
-		endpointVisits[k] = 0
-	}
-
-	visitorList := make([]string, 0, len(visitors))
-	for v := range visitors {
-		visitorList = append(visitorList, v)
-	}
-
-	visitors = make(map[string]struct{})
-
-	mu.Unlock()
-
-	return total, endpoints, visitorList
+	return result
 }
