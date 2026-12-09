@@ -387,7 +387,7 @@ const panel = el(
     })
   ]
 );
-
+panel.hidden = true;
   /* =========================================
      STATE MANAGEMENT
   ========================================= */
@@ -433,6 +433,109 @@ const panel = el(
 
     refresh();
   }
+
+  /* =========================================
+   FIRST-VISIT PRIVACY NOTICE
+  ========================================= */
+
+  const noticeStatus = el("p", {
+    class: "privacy-notice-status",
+    role: "status"
+  });
+
+  const privacyNotice = el(
+    "section",
+    {
+      id: "privacy-notice",
+
+      role: "region",
+      "aria-labelledby": "privacy-notice-title"
+    },
+    [
+      el(
+        "div",
+        { class: "privacy-notice-header" },
+        [
+          icon("shield", 20),
+
+          el("h2", {
+            id: "privacy-notice-title",
+            text: "Your privacy matters"
+          }),
+
+          el(
+            "button",
+            {
+              class: "privacy-notice-close",
+
+              type: "button",
+
+              "aria-label":
+                "Dismiss notice and keep analytics disabled",
+
+              onclick: () => setPreference(false)
+            },
+            icon("close", 18)
+          )
+        ]
+      ),
+
+      el("p", {
+        class: "privacy-notice-description",
+
+        text:
+          "SeeAll uses optional analytics to collect " +
+          "page views, article clicks and session activity " +
+          "using a random browser identifier. Analytics " +
+          "events are retained for 365 days. You can " +
+          "change your preference at any time in Settings."
+      }),
+
+      el(
+        "div",
+        { class: "privacy-notice-actions" },
+        [
+          el("button", {
+            type: "button",
+
+            text: "Keep disabled",
+
+            onclick: () => setPreference(false)
+          }),
+
+          el("button", {
+            type: "button",
+
+            text: "Enable analytics",
+
+            onclick: () => setPreference(true)
+          })
+        ]
+      ),
+
+      el("button", {
+        type: "button",
+
+        class: "privacy-notice-information",
+
+        text: "Privacy information",
+
+        onclick: () => {
+          privacySection.open = true;
+
+          show();
+
+          privacySection
+            .querySelector("summary")
+            ?.focus();
+        }
+      }),
+
+      noticeStatus
+    ]
+  );
+
+  privacyNotice.hidden = true;
 
   function hide(restoreFocus = false) {
     panel.hidden = true;
@@ -571,8 +674,8 @@ const panel = el(
   ========================================= */
 
   slot.appendChild(settingsButton);
-  
+
   document.body.append(panel, privacyNotice);
-  
+
   refresh();
 }
