@@ -3,15 +3,16 @@ import { views } from "./views/index.js";
 const app = document.getElementById("app");
 
 let cleanup = null;
+let generation = 0;
 
 export async function render(view) {
 
-  if (cleanup) {
-    cleanup();
-    cleanup = null;
-  }
+  const current = ++generation;
 
-  app.innerHTML = "";
+  cleanup?.();
+  cleanup = null;
+
+  app.replaceChildren();
 
   const renderer = views[view];
 
@@ -20,5 +21,12 @@ export async function render(view) {
     return;
   }
 
-  cleanup = await renderer(app);
+  const nextCleanup = await renderer(app);
+
+  if (current !== generation) {
+    nextCleanup?.();
+    return;
+  }
+
+  cleanup = nextCleanup ?? null;
 }

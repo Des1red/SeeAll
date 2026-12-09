@@ -347,48 +347,59 @@ export function initAnalyticsConsent() {
     ]
   );
 
-  /* ---------- SETTINGS PANEL ---------- */
+/* ---------- SETTINGS PANEL ---------- */
 
-  const panel = el(
-    "section",
-    {
-      id: "analytics-consent",
+const panel = el(
+  "section",
+  {
+    id: "analytics-consent",
 
-      role: "region",
-      "aria-labelledby": "settings-title"
-    },
-    [
-      header,
+    role: "region",
+    "aria-labelledby": "settings-title"
+  },
+  [
+    header,
 
-      el("div", {
-        class: "settings-eyebrow",
-        text: "Privacy & Analytics"
-      }),
+    /* Application installation */
 
-      analyticsRow,
-      analyticsDescription,
+    el("div", {
+      id: "settings-install"
+    }),
 
-      privacySection,
-      identitySection,
+    /* Privacy and analytics */
 
-      el("footer", {
-        class: "settings-footer",
+    el("div", {
+      class: "settings-eyebrow",
+      text: "Privacy & Analytics"
+    }),
 
-        text:
-          "SeeAll · Your reading experience, your choice."
-      })
-    ]
-  );
+    analyticsRow,
+    analyticsDescription,
 
-  panel.hidden = true;
+    privacySection,
+    identitySection,
+
+    el("footer", {
+      class: "settings-footer",
+
+      text:
+        "SeeAll · A wider perspective on a changing world."
+    })
+  ]
+);
 
   /* =========================================
      STATE MANAGEMENT
   ========================================= */
 
   function refresh() {
-    const enabled =
-      getAnalyticsConsent() === "granted";
+    const consent = getAnalyticsConsent();
+
+    const enabled = consent === "granted";
+
+    privacyNotice.hidden =
+      consent !== null ||
+      !panel.hidden;
 
     toggle.setAttribute(
       "aria-checked",
@@ -413,14 +424,14 @@ export function initAnalyticsConsent() {
   }
 
   function show() {
-    refresh();
-
     panel.hidden = false;
 
     settingsButton.setAttribute(
       "aria-expanded",
       "true"
     );
+
+    refresh();
   }
 
   function hide(restoreFocus = false) {
@@ -431,8 +442,41 @@ export function initAnalyticsConsent() {
       "false"
     );
 
+    refresh();
+
     if (restoreFocus) {
       settingsButton.focus();
+    }
+  }
+
+  function setPreference(next) {
+    const wasEnabled =
+      getAnalyticsConsent() === "granted";
+
+    const saved = setAnalyticsConsent(next);
+
+    refresh();
+
+    if (!saved) {
+      const message =
+        "Unable to save analytics preference.";
+
+      status.textContent = message;
+      noticeStatus.textContent = message;
+
+      return;
+    }
+
+    noticeStatus.textContent = "";
+
+    if (
+      next &&
+      !wasEnabled &&
+      getAnalyticsConsent() === "granted"
+    ) {
+      Promise.resolve(
+        trackPageView(currentCategory())
+      ).then(refresh, refresh);
     }
   }
 
@@ -453,29 +497,10 @@ export function initAnalyticsConsent() {
   });
 
   toggle.addEventListener("click", () => {
-    const wasEnabled =
+    const enabled =
       getAnalyticsConsent() === "granted";
 
-    const next = !wasEnabled;
-
-    setAnalyticsConsent(next);
-
-    refresh();
-
-    // Record the currently visible category once
-    // when the visitor explicitly enables analytics.
-
-    if (
-      next &&
-      getAnalyticsConsent() === "granted"
-    ) {
-      Promise.resolve(
-        trackPageView(currentCategory())
-      ).then(refresh, refresh);
-    } else if (next) {
-      status.textContent =
-        "Unable to save analytics preference";
-    }
+    setPreference(!enabled);
   });
 
   copyButton.addEventListener("click", async () => {
@@ -501,11 +526,13 @@ export function initAnalyticsConsent() {
   /* ---------- CLOSE ON OUTSIDE CLICK ---------- */
 
   document.addEventListener("click", event => {
+
     if (panel.hidden) return;
 
     if (
       panel.contains(event.target) ||
-      settingsButton.contains(event.target)
+      settingsButton.contains(event.target) ||
+      privacyNotice.contains(event.target)
     ) {
       return;
     }
@@ -544,7 +571,8 @@ export function initAnalyticsConsent() {
   ========================================= */
 
   slot.appendChild(settingsButton);
-  document.body.appendChild(panel);
-
+  
+  document.body.append(panel, privacyNotice);
+  
   refresh();
 }

@@ -2,8 +2,8 @@ import { getRoutes } from "../state.js";
 import { el } from "./dom.js";
 
 const ROUTE_LABELS = {
-  daily: "Daily",
-  general: "General",
+  daily: "World",
+  general: "Forums",
   greece: "Greece",
   tech: "Technology",
   sports: "Sports",

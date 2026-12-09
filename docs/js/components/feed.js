@@ -42,32 +42,50 @@ export function createFeed(body, category) {
 
   function setPosts(posts) {
 
+    window.removeEventListener(
+      "scroll",
+      onScroll
+    );
+
     allPosts = posts;
 
     visible = 0;
 
-    body.innerHTML = "";
+    body.replaceChildren();
 
     if (!allPosts.length) {
-      body.appendChild(el("p", { text: "No posts available." }));
+      body.appendChild(
+        el("p", {
+          text: "No posts available."
+        })
+      );
+
       return;
     }
 
     renderMore();
 
-    window.addEventListener("scroll", onScroll);
+    if (visible < allPosts.length) {
+      window.addEventListener(
+        "scroll",
+        onScroll,
+        { passive: true }
+      );
+    }
   }
 
   return {
     setPosts,
     appendNew(posts) {
-      allPosts = [...posts, ...allPosts];
-
-      body.innerHTML = "";
-      visible = 0;
-
-      renderMore();
-    },
+       const merged = [
+         ...posts,
+         ...allPosts
+       ];
+      
+       merged.sort((a, b) => b.time - a.time);
+      
+       setPosts(merged);
+     },
     getPosts() {
       return allPosts;
     },

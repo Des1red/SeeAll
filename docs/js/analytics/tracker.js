@@ -1,6 +1,9 @@
 import { getAnalyticsURL } from "../bootstrap/config.js";
 import { getRoutes } from "../state.js";
-import { createAnalytics } from "./analytics.js";
+import {
+  createAnalytics,
+  sanitizeArticleURL
+} from "./analytics.js";
 
 const HEARTBEAT_INTERVAL = 60 * 1000;
 const ACTIVE_TIMEOUT = 5 * 60 * 1000;
@@ -100,11 +103,7 @@ export function trackPageView(category) {
 }
 
 export function trackLinkClick(post, category) {
-  const articleURL = sanitizeArticleURL(post.url);
 
-  if (!articleURL) {
-    return Promise.resolve(false);
-  }
   if (!post || !getRoutes().includes(category)) {
     return Promise.resolve(false);
   }
@@ -118,13 +117,21 @@ export function trackLinkClick(post, category) {
     return Promise.resolve(false);
   }
 
+  const articleURL = sanitizeArticleURL(post.url);
+
+  if (!articleURL) {
+    return Promise.resolve(false);
+  }
+
   markActivity();
 
   return analytics.track("link_click", {
     category,
+
     article_id: String(post.id),
     article_title: String(post.title),
     article_url: articleURL,
+
     source: String(post.source)
   });
 }

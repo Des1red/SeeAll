@@ -1,46 +1,179 @@
-.install-btn {
-  position: fixed;
+/* =========================================
+   APPLICATION SETTINGS
+========================================= */
 
-  bottom: calc(
-    16px +
-    env(safe-area-inset-bottom, 0px)
-  );
+#settings-install {
+  margin-bottom: var(--space-5);
 
-  left: max(
-    16px,
-    env(safe-area-inset-left, 0px)
-  );
+  padding-bottom: var(--space-4);
 
-  z-index: var(--z-floating);
+  border-bottom: 1px solid var(--border-soft);
+}
 
-  min-height: 44px;
+/* =========================================
+   INSTALLATION ROW
+========================================= */
 
-  padding: var(--space-3) var(--space-4);
+.settings-install-button {
+  display: flex;
+  align-items: center;
 
-  background: var(--accent);
+  gap: var(--space-3);
 
-  color: var(--accent-contrast);
+  width: 100%;
+  min-height: 58px;
 
-  border: 1px solid transparent;
+  padding: var(--space-2) 0;
+
+  background: transparent;
+  color: var(--text);
+
+  border: none;
+
+  text-align: left;
+
+  transition: color var(--transition-fast);
+}
+
+.settings-install-button:hover:not(:disabled) {
+  color: var(--accent-text);
+}
+
+/* =========================================
+   INSTALLATION ICONS
+========================================= */
+
+.install-leading-icon,
+.install-trailing-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: var(--accent);
+}
+
+.install-trailing-icon {
+  margin-left: auto;
+
+  transition: transform var(--transition-fast);
+}
+
+.settings-install-button[aria-expanded="true"]
+.install-trailing-icon {
+  transform: rotate(90deg);
+}
+
+/* =========================================
+   INSTALLATION LABEL
+========================================= */
+
+.install-label {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  min-width: 0;
+
+  gap: var(--space-1);
+}
+
+.install-title {
+  color: inherit;
+
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+
+  line-height: 1.4;
+}
+
+.install-description {
+  color: var(--text-muted);
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+/* =========================================
+   INSTALLED STATE
+========================================= */
+
+.settings-install-button[data-installed="true"] {
+  cursor: default;
+  opacity: 1;
+}
+
+.settings-install-button[data-installed="true"]
+.install-leading-icon,
+
+.settings-install-button[data-installed="true"]
+.install-trailing-icon {
+  color: var(--success);
+}
+
+/* =========================================
+   MANUAL INSTALLATION INSTRUCTIONS
+========================================= */
+
+.install-instructions {
+  margin-top: var(--space-3);
+
+  padding: var(--space-4);
+
+  background: var(--surface-2);
+
+  border: 1px solid var(--border-soft);
   border-radius: var(--radius);
+
+  color: var(--text-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  animation: appear var(--transition-fast);
+}
+
+.install-instructions-title {
+  margin-bottom: var(--space-2);
+
+  color: var(--text);
 
   font-size: 12px;
   font-weight: var(--weight-semibold);
-
-  box-shadow: var(--shadow-soft);
-
-  transition: background var(--transition-fast);
-
-  animation: appear var(--transition);
 }
 
-.install-btn:hover {
-  background: var(--accent-hover);
+.install-instructions ol {
+  margin: 0;
+
+  padding-left: 18px;
 }
 
-@media (max-width: 360px) {
-  .install-btn {
-    left: 8px;
-    padding-inline: var(--space-3);
-  }
+.install-instructions li + li {
+  margin-top: var(--space-1);
+}
+
+.install-instructions-note {
+  margin-top: var(--space-3);
+
+  font-size: 11px;
+}
+
+/* =========================================
+   STATUS MESSAGE
+========================================= */
+
+.install-status-message {
+  margin-top: var(--space-2);
+
+  color: var(--text-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.install-status-message:empty {
+  display: none;
 }
