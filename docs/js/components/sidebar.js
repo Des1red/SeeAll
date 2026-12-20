@@ -5,6 +5,8 @@ import {
   isWorldRoute
 } from "../state.js";
 
+import { el } from "./dom.js";
+
 const SECTIONS = [
   { route: DEFAULT_ROUTE, label: "World" },
   { route: "general", label: "Forums" }
