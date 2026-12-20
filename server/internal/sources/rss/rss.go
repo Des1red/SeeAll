@@ -1,6 +1,7 @@
 package rss
 
 import (
+	"encoding/xml"
 	"net/http"
 	"time"
 
@@ -42,6 +43,8 @@ type rssItem struct {
 }
 
 type genericRSS struct {
+	XMLName xml.Name `xml:"rss"`
+
 	Channel struct {
 		Items []rssItem `xml:"item"`
 	} `xml:"channel"`

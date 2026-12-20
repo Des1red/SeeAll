@@ -62,4 +62,28 @@ func init() {
 			return rss.FetchRSS("https://thenewstack.io/feed/", "Thenewstack", 50, false)
 		},
 	})
+
+	sources.RegisterSource(sources.Source{
+		Name: "Wired",
+		Type: model.AudienceTech,
+		Fetch: func() ([]model.Post, error) {
+			return rss.FetchRSS(
+				"https://www.wired.com/feed/rss",
+				"Wired",
+				50, false,
+			)
+		},
+	})
+
+	sources.RegisterSource(sources.Source{
+		Name: "BoingBoing",
+		Type: model.AudienceTech,
+		Fetch: func() ([]model.Post, error) {
+			return rss.FetchRSS(
+				"https://boingboing.net/feed",
+				"BoingBoing",
+				50, false,
+			)
+		},
+	})
 }

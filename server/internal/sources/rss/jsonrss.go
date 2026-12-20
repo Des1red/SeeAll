@@ -1,6 +1,7 @@
 package rss
 
 import (
+	"fmt"
 	"time"
 
 	"SeeAll/internal/http"
@@ -10,6 +11,8 @@ import (
 )
 
 type jsonRSS struct {
+	Status string `json:"status"`
+
 	Items []struct {
 		GUID    string `json:"guid"`
 		Title   string `json:"title"`
@@ -31,6 +34,17 @@ func FetchJSONRSS(url string, source string, max int) ([]model.Post, error) {
 	err := http.FetchJSON(url, &data)
 	if err != nil {
 		return nil, err
+	}
+
+	if data.Status != "ok" {
+		return nil, fmt.Errorf(
+			"rss2json returned status %q",
+			data.Status,
+		)
+	}
+
+	if len(data.Items) == 0 {
+		return []model.Post{}, nil
 	}
 
 	var posts []model.Post
