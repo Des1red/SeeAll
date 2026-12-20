@@ -31,12 +31,11 @@
 
 --content-width: 1200px;
 
---masthead-height: 76px;
---navigation-height: 0px;
+--masthead-height: 64px;
+--navigation-height: 44px;
 
 --header-height: calc(
-  var(--masthead-height) +
-  var(--navigation-height)
+  var(--masthead-height) + 1px
 );
 
 /* Geometry */

@@ -1,14 +1,15 @@
-import { getRoutes } from "../state.js";
+import {
+  getRoutes,
+  getWorldFilters,
+  isWorldRoute
+} from "../state.js";
+
 import { el } from "./dom.js";
 
-const ROUTE_LABELS = {
-  daily: "World",
-  general: "Forums",
-  greece: "Greece",
-  tech: "Technology",
-  sports: "Sports",
-  finance: "Finance"
-};
+const SECTIONS = [
+  { route: "daily", label: "World" },
+  { route: "general", label: "Forums" }
+];
 
 function activeRoute() {
   const hash = window.location.hash.slice(1);
@@ -18,34 +19,82 @@ function activeRoute() {
     : "daily";
 }
 
+function ensureVisible(nav, link) {
+  const navRect = nav.getBoundingClientRect();
+  const linkRect = link.getBoundingClientRect();
+
+  if (linkRect.left < navRect.left) {
+    nav.scrollLeft += linkRect.left - navRect.left - 12;
+  } else if (linkRect.right > navRect.right) {
+    nav.scrollLeft += linkRect.right - navRect.right + 12;
+  }
+}
+
 function syncNavigation() {
   const route = activeRoute();
+  const isWorld = isWorldRoute(route);
+
+  const section = isWorld
+    ? "daily"
+    : "general";
 
   const nav = document.querySelector(".sidebar-nav");
+  const filters = document.getElementById("world-navigation");
 
-  if (!nav) return;
-
-  let current = null;
+  if (!nav || !filters) return;
 
   for (const link of nav.querySelectorAll(".sidebar-item")) {
-    if (link.dataset.route === route) {
-      link.setAttribute("aria-current", "page");
-      current = link;
+    if (link.dataset.route === section) {
+
+      link.setAttribute(
+        "aria-current",
+        route === section ? "page" : "true"
+      );
+
+      ensureVisible(nav, link);
+
     } else {
       link.removeAttribute("aria-current");
     }
   }
 
-  if (!current) return;
+  filters.hidden = !isWorld;
 
-  const navRect = nav.getBoundingClientRect();
-  const linkRect = current.getBoundingClientRect();
+  for (const link of filters.querySelectorAll(".world-filter")) {
+    if (link.dataset.route === route) {
+      link.setAttribute("aria-current", "page");
 
-  if (linkRect.left < navRect.left) {
-    nav.scrollLeft += linkRect.left - navRect.left - 16;
-  } else if (linkRect.right > navRect.right) {
-    nav.scrollLeft += linkRect.right - navRect.right + 16;
+      ensureVisible(filters, link);
+
+    } else {
+      link.removeAttribute("aria-current");
+    }
   }
+}
+
+function createWorldFilters() {
+  const nav = el("nav", {
+    id: "world-navigation",
+    class: "world-filters",
+    "aria-label": "World news categories"
+  });
+
+  for (const filter of getWorldFilters()) {
+    nav.appendChild(
+      el("a", {
+        class: "world-filter",
+
+        href: `#${filter.route}`,
+        "data-route": filter.route,
+
+        text: filter.label
+      })
+    );
+  }
+
+  nav.hidden = true;
+
+  return nav;
 }
 
 export function renderSidebar() {
@@ -73,18 +122,18 @@ export function renderSidebar() {
 
   const nav = el("nav", {
     class: "sidebar-nav",
-    "aria-label": "News categories"
+    "aria-label": "Main navigation"
   });
 
-  for (const route of getRoutes()) {
+  for (const section of SECTIONS) {
     nav.appendChild(
       el("a", {
         class: "sidebar-item",
 
-        href: `#${route}`,
-        "data-route": route,
+        href: `#${section.route}`,
+        "data-route": section.route,
 
-        text: ROUTE_LABELS[route] ?? route
+        text: section.label
       })
     );
   }
@@ -104,7 +153,10 @@ export function renderSidebar() {
     ]
   );
 
-  sidebar.appendChild(masthead);
+  sidebar.append(
+    masthead,
+    createWorldFilters()
+  );
 
   window.removeEventListener(
     "hashchange",

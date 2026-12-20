@@ -1,6 +1,9 @@
 import { fetchByType } from "../data/aggregate.js";
 import { page, el } from "../components/dom.js";
 import { createFeed } from "../components/feed.js";
+import {
+  getWorldFilters,
+} from "../state.js";
 
 const POLL_INTERVAL = 30000;
 
@@ -150,6 +153,29 @@ function startFeedPolling({ type, feed, body }) {
   };
 }
 
+function createWorldFilters(category) {
+  const nav = el("nav", {
+    class: "world-filters",
+    "aria-label": "World news categories"
+  });
+
+  for (const filter of getWorldFilters()) {
+
+    const link = el("a", {
+      class: "world-filter",
+      href: `#${filter.route}`,
+      text: filter.label
+    });
+
+    if (filter.route === category) {
+      link.setAttribute("aria-current", "page");
+    }
+
+    nav.appendChild(link);
+  }
+
+  return nav;
+}
 /* =====================================
    NEWS VIEW
 ===================================== */
