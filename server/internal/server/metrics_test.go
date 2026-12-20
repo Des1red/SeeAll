@@ -86,6 +86,7 @@ func TestMetricsEndpoint(t *testing.T) {
 		{"/news/tech", "/news/tech"},
 		{"/news/sports", "/news/sports"},
 		{"/news/finance", "/news/finance"},
+		{"/news/all", "/news/all"},
 
 		{"/news/unknown", "other"},
 		{"/random-1234", "other"},

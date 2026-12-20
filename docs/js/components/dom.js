@@ -8,9 +8,9 @@ export function page(title, category) {
 
   page.className = "page";
 
-  const isDaily = category === "daily";
+  const isHome = category === "all";
 
-  if (isDaily) {
+  if (isHome) {
     const hero = el(
       "section",
       {
@@ -48,7 +48,7 @@ export function page(title, category) {
   eyebrow.textContent = "Latest coverage";
 
   const heading = document.createElement(
-    isDaily ? "h2" : "h1"
+    isHome ? "h2" : "h1"
   );
 
   heading.className = "page-title";

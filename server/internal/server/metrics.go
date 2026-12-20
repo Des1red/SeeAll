@@ -80,7 +80,8 @@ func metricsEndpoint(path string) string {
 
 	switch path {
 
-	case "/news/" + model.AudienceDaily,
+	case "/news/" + model.AudienceAll,
+		"/news/" + model.AudienceDaily,
 		"/news/" + model.AudienceGeneral,
 		"/news/" + model.AudienceGreece,
 		"/news/" + model.AudienceTech,
@@ -93,7 +94,6 @@ func metricsEndpoint(path string) string {
 		return "other"
 	}
 }
-
 func parseIPAddress(value string) (netip.Addr, bool) {
 
 	value = strings.TrimSpace(value)

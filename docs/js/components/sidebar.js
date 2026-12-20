@@ -1,13 +1,12 @@
 import {
+  DEFAULT_ROUTE,
   getRoutes,
   getWorldFilters,
   isWorldRoute
 } from "../state.js";
 
-import { el } from "./dom.js";
-
 const SECTIONS = [
-  { route: "daily", label: "World" },
+  { route: DEFAULT_ROUTE, label: "World" },
   { route: "general", label: "Forums" }
 ];
 
@@ -16,7 +15,7 @@ function activeRoute() {
 
   return getRoutes().includes(hash)
     ? hash
-    : "daily";
+    : DEFAULT_ROUTE;
 }
 
 function ensureVisible(nav, link) {
@@ -35,7 +34,7 @@ function syncNavigation() {
   const isWorld = isWorldRoute(route);
 
   const section = isWorld
-    ? "daily"
+    ? DEFAULT_ROUTE
     : "general";
 
   const nav = document.querySelector(".sidebar-nav");
@@ -108,7 +107,7 @@ export function renderSidebar() {
     "a",
     {
       class: "sidebar-title",
-      href: "#daily",
+      href: `#${DEFAULT_ROUTE}`,
       "aria-label": "SeeAll home"
     },
     el("img", {

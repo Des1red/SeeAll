@@ -2,6 +2,7 @@ import { render } from "./render.js";
 import { emitError } from "./errors/errors.js";
 
 import {
+  DEFAULT_ROUTE,
   setView,
   getView,
   getRoutes
@@ -17,18 +18,19 @@ export function initRouter() {
 }
 
 function route() {
+
   const hash = window.location.hash.replace("#", "");
   const routes = getRoutes();
 
   if (!hash) {
-    window.location.hash = "daily";
+    window.location.hash = DEFAULT_ROUTE;
     return;
   }
 
   if (!routes.includes(hash)) {
     emitError("router", `Unknown route "${hash}"`);
 
-    window.location.hash = "daily";
+    window.location.hash = DEFAULT_ROUTE;
 
     return;
   }

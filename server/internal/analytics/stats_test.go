@@ -182,7 +182,7 @@ func TestCollectStats(t *testing.T) {
 		t.Errorf("expected 50 clicks per 100 views")
 	}
 
-	if len(stats.Categories) != 6 {
+	if len(stats.Categories) != 7 {
 		t.Fatal("expected all six categories")
 	}
 
@@ -303,7 +303,7 @@ func TestCollectStatsEmptyDatabase(t *testing.T) {
 		t.Fatal("expected 24 zero-filled hours")
 	}
 
-	if len(stats.Categories) != 6 {
+	if len(stats.Categories) != 7 {
 		t.Fatal("expected six zero-filled categories")
 	}
 

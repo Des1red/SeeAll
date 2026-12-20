@@ -1,4 +1,5 @@
 import { views } from "./views/index.js";
+import { DEFAULT_ROUTE } from "./state.js";
 
 const app = document.getElementById("app");
 
@@ -17,7 +18,7 @@ export async function render(view) {
   const renderer = views[view];
 
   if (!renderer) {
-    window.location.hash = "daily";
+    window.location.hash = DEFAULT_ROUTE;
     return;
   }
 

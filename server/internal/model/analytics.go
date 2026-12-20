@@ -57,7 +57,8 @@ func (t AnalyticsEventType) Valid() bool {
 
 func ValidAnalyticsCategory(category string) bool {
 	switch category {
-	case AudienceDaily,
+	case AudienceAll,
+		AudienceDaily,
 		AudienceGeneral,
 		AudienceGreece,
 		AudienceTech,

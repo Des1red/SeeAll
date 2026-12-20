@@ -11,6 +11,7 @@ type Post struct {
 }
 
 const (
+	AudienceAll     = "all"
 	AudienceDaily   = "daily"
 	AudienceGeneral = "general"
 	AudienceGreece  = "greece"

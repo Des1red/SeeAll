@@ -1,5 +1,8 @@
+export const DEFAULT_ROUTE = "all";
+
 const WORLD_FILTERS = [
-  { route: "daily", label: "World News" },
+  { route: "all", label: "All" },
+  { route: "daily", label: "International" },
   { route: "greece", label: "Greece" },
   { route: "tech", label: "Technology" },
   { route: "sports", label: "Sports" },
@@ -12,7 +15,7 @@ const ROUTES = [
 ];
 
 const state = {
-  view: "daily",
+  view: DEFAULT_ROUTE
 };
 
 export function getWorldFilters() {

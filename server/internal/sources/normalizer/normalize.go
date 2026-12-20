@@ -35,20 +35,6 @@ func NormalizeNews(id, title, url, source string, ts int64) model.Post {
 	}
 }
 
-func NormalizeReddit(id, title, permalink string, created int64, score *int) model.Post {
-
-	url := "https://reddit.com" + permalink
-
-	return model.Post{
-		ID:     id,
-		Title:  title,
-		URL:    url,
-		Source: "Reddit",
-		Time:   created,
-		Score:  score,
-	}
-}
-
 func NormalizeLobsters(guid, title, link, pubDate string) model.Post {
 
 	var ts int64

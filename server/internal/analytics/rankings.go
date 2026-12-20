@@ -16,6 +16,7 @@ func collectCategories(
 ) ([]model.AnalyticsCategory, error) {
 
 	categories := []string{
+		model.AudienceAll,
 		model.AudienceDaily,
 		model.AudienceGeneral,
 		model.AudienceGreece,
