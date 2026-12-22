@@ -3,6 +3,32 @@ import {
   getRoutes
 } from "./state.js";
 
+export const ROUTE_SELECTED_EVENT =
+  "seeall:route-selected";
+
+function notifyRouteSelected(
+  route,
+  browserWindow
+) {
+  if (
+    typeof browserWindow.dispatchEvent !==
+      "function" ||
+    typeof browserWindow.CustomEvent !==
+      "function"
+  ) {
+    return;
+  }
+
+  browserWindow.dispatchEvent(
+    new browserWindow.CustomEvent(
+      ROUTE_SELECTED_EVENT,
+      {
+        detail: { route }
+      }
+    )
+  );
+}
+
 export function getCurrentRoute(
   location = window.location
 ) {
@@ -42,6 +68,11 @@ export function navigateTo(
   if (!getRoutes().includes(route)) {
     return false;
   }
+
+  notifyRouteSelected(
+    route,
+    browserWindow
+  );
 
   const targetHash = `#${route}`;
 

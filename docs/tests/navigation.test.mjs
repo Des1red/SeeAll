@@ -5,22 +5,56 @@ import {
   getCurrentRoute,
   handleRouteClick,
   navigateTo,
+  ROUTE_SELECTED_EVENT,
   scrollToTop
 } from "../js/navigation.js";
 
 function fakeWindow(hash) {
   const scrollCalls = [];
+  const routeEvents = [];
 
   return {
     location: { hash },
+
+    CustomEvent: class FakeCustomEvent {
+      constructor(type, options = {}) {
+        this.type = type;
+        this.detail = options.detail;
+      }
+    },
+
+    dispatchEvent(event) {
+      routeEvents.push({
+        type: event.type,
+        detail: event.detail
+      });
+
+      return true;
+    },
 
     scrollTo(options) {
       scrollCalls.push(options);
     },
 
-    scrollCalls
+    scrollCalls,
+    routeEvents
   };
 }
+
+test("route selection emits the reset event", () => {
+  const browser = fakeWindow("#tech");
+
+  navigateTo("tech", browser);
+
+  assert.deepEqual(browser.routeEvents, [
+    {
+      type: ROUTE_SELECTED_EVENT,
+      detail: {
+        route: "tech"
+      }
+    }
+  ]);
+});
 
 function fakeClick(overrides = {}) {
   return {

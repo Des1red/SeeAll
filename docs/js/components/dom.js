@@ -1,3 +1,7 @@
+import {
+  createEditorialHero
+} from "./editorialHero.js";
+
 const SVG_TAGS = new Set([
   "svg","path","circle","rect","line","polyline","polygon","g","text"
 ]);
@@ -11,31 +15,9 @@ export function page(title, category) {
   const isHome = category === "all";
 
   if (isHome) {
-    const hero = el(
-      "section",
-      {
-        class: "editorial-hero",
-        "aria-labelledby": "editorial-title"
-      },
-      el(
-        "div",
-        { class: "editorial-content" },
-        [
-          el("span", {
-            class: "editorial-eyebrow",
-            text: "The Daily Edition"
-          }),
-
-          el("h1", {
-            id: "editorial-title",
-            class: "editorial-title",
-            text: "A Wider Perspective on a Changing World"
-          })
-        ]
-      )
+    page.appendChild(
+      createEditorialHero()
     );
-
-    page.appendChild(hero);
   }
 
   const header = document.createElement("header");
