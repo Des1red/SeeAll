@@ -182,8 +182,15 @@ func TestCollectStats(t *testing.T) {
 		t.Errorf("expected 50 clicks per 100 views")
 	}
 
-	if len(stats.Categories) != 7 {
-		t.Fatal("expected all six categories")
+	if got, want := len(
+		stats.Categories,
+	), model.AudienceCategoryCount; got != want {
+
+		t.Fatalf(
+			"expected %d analytics categories, got %d",
+			want,
+			got,
+		)
 	}
 
 	if stats.Categories[0].Category != model.AudienceFinance {
@@ -303,8 +310,15 @@ func TestCollectStatsEmptyDatabase(t *testing.T) {
 		t.Fatal("expected 24 zero-filled hours")
 	}
 
-	if len(stats.Categories) != 7 {
-		t.Fatal("expected six zero-filled categories")
+	if got, want := len(
+		stats.Categories,
+	), model.AudienceCategoryCount; got != want {
+
+		t.Fatalf(
+			"expected %d analytics categories, got %d",
+			want,
+			got,
+		)
 	}
 
 	if stats.Publishers == nil ||

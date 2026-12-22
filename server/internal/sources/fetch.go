@@ -79,23 +79,16 @@ func FetchByType(t string) ([]model.Post, error) {
 	return dedup, nil
 }
 
-func matchesType(sourceType, requestedType string) bool {
+func matchesType(
+	sourceType,
+	requestedType string,
+) bool {
 
 	if requestedType != model.AudienceAll {
 		return sourceType == requestedType
 	}
 
-	switch sourceType {
-
-	case model.AudienceDaily,
-		model.AudienceGreece,
-		model.AudienceTech,
-		model.AudienceSports,
-		model.AudienceFinance:
-
-		return true
-
-	default:
-		return false
-	}
+	return model.AudienceIncludedInAll(
+		sourceType,
+	)
 }

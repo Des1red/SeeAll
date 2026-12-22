@@ -8,7 +8,7 @@ export async function fetchByType(type) {
   try {
     resp = await fetch(`${getAPI()}/${type}`);
   } catch {
-    emitNetworkError("Unable to reach backend.");
+    emitNetworkError("Unable to reach server.");
     return null;
   }
 

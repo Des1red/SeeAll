@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"SeeAll/internal/model"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -153,8 +154,15 @@ func TestAdminStats(t *testing.T) {
 				t.Fatal("API requests inflated page views")
 			}
 
-			if len(response.Analytics.Categories) != 6 {
-				t.Fatal("missing analytics categories")
+			if got, want := len(
+				response.Analytics.Categories,
+			), model.AudienceCategoryCount; got != want {
+
+				t.Fatalf(
+					"expected %d analytics categories, got %d",
+					want,
+					got,
+				)
 			}
 
 			if response.Analytics.Period.Timezone != "Europe/Athens" {

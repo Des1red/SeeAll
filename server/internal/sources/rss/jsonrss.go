@@ -28,7 +28,7 @@ type jsonRSS struct {
 }
 
 func FetchJSONRSS(url string, source string, max int) ([]model.Post, error) {
-	model.Usage.JSONRSS++
+	model.RecordJSONRSSUsage()
 
 	var data jsonRSS
 	err := http.FetchJSON(url, &data)
@@ -76,7 +76,7 @@ func FetchJSONRSS(url string, source string, max int) ([]model.Post, error) {
 		)
 
 		post.Image = img.CleanImageURL(image)
-
+		post.ImagePageURL = post.URL
 		if post.Title == "" || post.Time == 0 {
 			continue
 		}
@@ -84,7 +84,5 @@ func FetchJSONRSS(url string, source string, max int) ([]model.Post, error) {
 		posts = append(posts, post)
 	}
 
-	// Fan out OG fetches only for posts that need it
-	img.EnrichWithOGImages(posts)
 	return posts, nil
 }

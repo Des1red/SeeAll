@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"SeeAll/internal/model"
-	"SeeAll/internal/sources/img"
 	"SeeAll/internal/sources/normalizer"
 )
 
@@ -51,7 +50,7 @@ type genericRSS struct {
 }
 
 func parseRSS(items []rssItem, source string, max int) []model.Post {
-	model.Usage.RSS++
+	model.RecordRSSUsage()
 	var posts []model.Post
 
 	for i, item := range items {
@@ -83,12 +82,9 @@ func parseRSS(items []rssItem, source string, max int) []model.Post {
 		)
 
 		post.Image = extractImage(item) // inline only, no HTTP
-
+		post.ImagePageURL = post.URL
 		posts = append(posts, post)
 	}
-
-	// Fan out OG fetches only for posts that need it
-	img.EnrichWithOGImages(posts)
 
 	return posts
 }

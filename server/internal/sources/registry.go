@@ -30,3 +30,36 @@ func RegisterSource(s Source) {
 func GetSources() []Source {
 	return sources
 }
+
+func GetSourceTypes() []string {
+
+	types := make(
+		[]string,
+		0,
+		len(sources),
+	)
+
+	seen := make(
+		map[string]struct{},
+		len(sources),
+	)
+
+	for _, source := range sources {
+
+		if source.Type == "" ||
+			source.Type == model.AudienceAll {
+
+			continue
+		}
+
+		if _, exists := seen[source.Type]; exists {
+			continue
+		}
+
+		seen[source.Type] = struct{}{}
+
+		types = append(types, source.Type)
+	}
+
+	return types
+}

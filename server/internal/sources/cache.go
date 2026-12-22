@@ -11,6 +11,7 @@ import (
 	"SeeAll/internal/devmode"
 	feedhttp "SeeAll/internal/http"
 	"SeeAll/internal/model"
+	"SeeAll/internal/sources/img"
 )
 
 type sourceCache struct {
@@ -22,6 +23,11 @@ type sourceCache struct {
 	lastErr     error
 
 	refreshing chan struct{}
+	generation uint64
+
+	// Used by tests to control image enrichment.
+	// Production caches leave this nil.
+	enrichPosts func([]model.Post)
 }
 
 func (c *sourceCache) hasUsableResult(
@@ -67,8 +73,8 @@ func (c *sourceCache) get(
 			return posts, nil
 		}
 
-		// No cached results yet. Wait for the
-		// existing request instead of duplicating it.
+		// No usable cache exists yet. Wait for
+		// the existing source request.
 		done := c.refreshing
 
 		c.mu.Unlock()
@@ -81,7 +87,7 @@ func (c *sourceCache) get(
 		return c.snapshot(clock())
 	}
 
-	// Respect the source's refresh policy.
+	// Respect the source refresh policy.
 	if now.Before(c.nextFetch) {
 
 		posts, err := c.snapshot(now)
@@ -95,28 +101,64 @@ func (c *sourceCache) get(
 
 	c.refreshing = done
 
+	// Expired but usable posts are returned
+	// while the source refreshes in the background.
+	if c.hasUsableResult(now) {
+
+		posts := slices.Clone(c.posts)
+
+		c.mu.Unlock()
+
+		go c.refresh(src, clock, done)
+
+		return posts, nil
+	}
+
+	// A cold or excessively old cache must wait
+	// for the source, but never for OG images.
 	c.mu.Unlock()
 
-	// Do not hold the mutex during network requests.
+	c.refresh(src, clock, done)
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	return c.snapshot(clock())
+}
+
+func (c *sourceCache) refresh(
+	src Source,
+	clock func() time.Time,
+	done chan struct{},
+) {
+
 	start := time.Now()
 
 	posts, err := src.Fetch()
 
-	devmode.RecordSource(
-		src.Name,
-		time.Since(start),
-		len(posts),
-	)
+	duration := time.Since(start)
 
 	// A missing response is not a successful empty feed.
 	if posts == nil && err == nil {
 		err = errors.New("source returned no result")
 	}
 
+	devmode.RecordSource(
+		src.Name,
+		src.Type,
+		duration,
+		len(posts),
+		err,
+	)
+
 	finished := clock()
 
+	var (
+		generation    uint64
+		postsToEnrich []model.Post
+	)
+
 	c.mu.Lock()
-	defer c.mu.Unlock()
 
 	c.nextFetch = finished.Add(
 		src.Policy.Interval(),
@@ -124,9 +166,21 @@ func (c *sourceCache) get(
 
 	if err == nil {
 
+		preserveCachedImages(
+			posts,
+			c.posts,
+		)
+
 		c.posts = slices.Clone(posts)
 		c.lastSuccess = finished
 		c.lastErr = nil
+
+		c.generation++
+		generation = c.generation
+
+		if needsImageEnrichment(c.posts) {
+			postsToEnrich = slices.Clone(c.posts)
+		}
 
 	} else {
 
@@ -150,7 +204,92 @@ func (c *sourceCache) get(
 
 	close(done)
 
-	return c.snapshot(finished)
+	c.mu.Unlock()
+
+	if len(postsToEnrich) > 0 {
+
+		go c.enrichImages(
+			generation,
+			postsToEnrich,
+		)
+	}
+}
+
+func (c *sourceCache) enrichImages(
+	generation uint64,
+	posts []model.Post,
+) {
+
+	enrich := c.enrichPosts
+
+	if enrich == nil {
+		enrich = img.EnrichWithOGImages
+	}
+
+	// This mutates only the private clone.
+	enrich(posts)
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	// A newer successful source refresh won.
+	if c.generation != generation {
+		return
+	}
+
+	c.posts = slices.Clone(posts)
+}
+
+func needsImageEnrichment(
+	posts []model.Post,
+) bool {
+
+	for _, post := range posts {
+
+		if post.Image == "" &&
+			post.ImagePageURL != "" {
+
+			return true
+		}
+	}
+
+	return false
+}
+
+func preserveCachedImages(
+	posts []model.Post,
+	cached []model.Post,
+) {
+
+	images := make(
+		map[string]string,
+		len(cached),
+	)
+
+	for _, post := range cached {
+
+		if post.Image == "" {
+			continue
+		}
+
+		images[postImageKey(post)] = post.Image
+	}
+
+	for i := range posts {
+
+		if posts[i].Image != "" {
+			continue
+		}
+
+		posts[i].Image = images[postImageKey(posts[i])]
+	}
+}
+
+func postImageKey(post model.Post) string {
+
+	return post.Source + "\x00" +
+		post.ID + "\x00" +
+		post.URL
 }
 
 func failureRetryAt(

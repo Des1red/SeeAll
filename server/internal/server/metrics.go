@@ -78,22 +78,24 @@ func shouldRecordMetrics(r *http.Request) bool {
 
 func metricsEndpoint(path string) string {
 
-	switch path {
+	const newsPrefix = "/news/"
 
-	case "/news/" + model.AudienceAll,
-		"/news/" + model.AudienceDaily,
-		"/news/" + model.AudienceGeneral,
-		"/news/" + model.AudienceGreece,
-		"/news/" + model.AudienceTech,
-		"/news/" + model.AudienceSports,
-		"/news/" + model.AudienceFinance:
-
-		return path
-
-	default:
+	if !strings.HasPrefix(path, newsPrefix) {
 		return "other"
 	}
+
+	category := strings.TrimPrefix(
+		path,
+		newsPrefix,
+	)
+
+	if !model.ValidAudienceCategory(category) {
+		return "other"
+	}
+
+	return path
 }
+
 func parseIPAddress(value string) (netip.Addr, bool) {
 
 	value = strings.TrimSpace(value)

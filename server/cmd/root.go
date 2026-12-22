@@ -15,7 +15,7 @@ func Execute() {
 	database.InitializeDB()
 	database.StartCleanup()
 	metrics.StartFlusher()
-	metrics.StartFlusher()
-	startPrewarm()
+	go startPrewarm()
+
 	server.Start(runtime)
 }

@@ -221,7 +221,7 @@ func EnrichWithOGImages(posts []model.Post) {
 	EnrichWithOGImagesFrom(
 		posts,
 		func(post model.Post) string {
-			return post.URL
+			return post.ImagePageURL
 		},
 	)
 }

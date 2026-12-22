@@ -15,21 +15,18 @@ func collectCategories(
 	totalViews int64,
 ) ([]model.AnalyticsCategory, error) {
 
-	categories := []string{
-		model.AudienceAll,
-		model.AudienceDaily,
-		model.AudienceGeneral,
-		model.AudienceGreece,
-		model.AudienceTech,
-		model.AudienceSports,
-		model.AudienceFinance,
-	}
+	categories := model.AudienceCategories()
 
 	results := make(
-		[]model.AnalyticsCategory, 0,
+		[]model.AnalyticsCategory,
+		0,
+		model.AudienceCategoryCount,
 	)
 
-	index := make(map[string]int)
+	index := make(
+		map[string]int,
+		model.AudienceCategoryCount,
+	)
 
 	for _, category := range categories {
 

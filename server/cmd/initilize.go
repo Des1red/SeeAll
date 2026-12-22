@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"time"
 )
 
 func getPort() string {
@@ -123,22 +124,62 @@ func buildRuntime() model.Runtime {
 }
 
 func startPrewarm() {
+
 	devmode.SetPrewarming(true)
 	defer devmode.SetPrewarming(false)
 
-	categories := []string{"tech", "finance", "general", "daily", "sports"}
+	categories := sources.GetSourceTypes()
 
 	var wg sync.WaitGroup
-	for _, t := range categories {
+
+	for _, category := range categories {
+
 		wg.Add(1)
-		go func(t string) {
+
+		go func(category string) {
+
 			defer wg.Done()
-			sources.FetchByType(t)
-			log.Printf("prewarm done: %s", t)
-		}(t)
+
+			start := time.Now()
+
+			posts, err := sources.FetchByType(
+				category,
+			)
+
+			duration := time.Since(start).Round(
+				time.Millisecond,
+			)
+
+			if err != nil {
+
+				log.Printf(
+					"prewarm category failed: "+
+						"category=%q duration=%s error=%q",
+					category,
+					duration,
+					err,
+				)
+
+				return
+			}
+
+			log.Printf(
+				"prewarm category complete: "+
+					"category=%q duration=%s posts=%d",
+				category,
+				duration,
+				len(posts),
+			)
+
+		}(category)
 	}
 
 	wg.Wait()
-	model.Usage = model.FuncUsage{} // ← zero out after prewarm
-	log.Println("prewarm complete")
+
+	model.ResetFuncUsage()
+
+	log.Printf(
+		"prewarm complete: categories=%d",
+		len(categories),
+	)
 }

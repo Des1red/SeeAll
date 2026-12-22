@@ -56,17 +56,5 @@ func (t AnalyticsEventType) Valid() bool {
 }
 
 func ValidAnalyticsCategory(category string) bool {
-	switch category {
-	case AudienceAll,
-		AudienceDaily,
-		AudienceGeneral,
-		AudienceGreece,
-		AudienceTech,
-		AudienceSports,
-		AudienceFinance:
-		return true
-
-	default:
-		return false
-	}
+	return ValidAudienceCategory(category)
 }

@@ -10,7 +10,7 @@ type Runtime struct {
 	ProdOrigin string
 	Port       string
 
-	//creds
+	// Credentials.
 	User      string
 	Pass      string
 	JWTsecret string
@@ -18,11 +18,3 @@ type Runtime struct {
 
 	TrustedProxyCIDRs []netip.Prefix
 }
-
-type FuncUsage struct {
-	RSS     int
-	JSONRSS int
-	Atom    int
-}
-
-var Usage FuncUsage

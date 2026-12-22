@@ -14,7 +14,6 @@ import (
 
 	"SeeAll/internal/model"
 	"SeeAll/internal/sources"
-	"SeeAll/internal/sources/img"
 	"SeeAll/internal/sources/normalizer"
 
 	feedhttp "SeeAll/internal/http"
@@ -98,7 +97,6 @@ func fetchHN() ([]model.Post, error) {
 	}
 
 	posts := make([]model.Post, 0, len(ids))
-	articleURLs := make(map[string]string, len(ids))
 
 	var mu sync.Mutex
 	var wg sync.WaitGroup
@@ -189,11 +187,10 @@ func fetchHN() ([]model.Post, error) {
 				item.Time,
 				item.Score,
 			)
-
+			post.ImagePageURL = item.URL
 			mu.Lock()
 
 			posts = append(posts, post)
-			articleURLs[post.ID] = item.URL
 
 			mu.Unlock()
 
@@ -216,13 +213,6 @@ func fetchHN() ([]model.Post, error) {
 			"no valid Hacker News stories returned",
 		)
 	}
-
-	img.EnrichWithOGImagesFrom(
-		posts,
-		func(post model.Post) string {
-			return articleURLs[post.ID]
-		},
-	)
 
 	return posts, nil
 }
