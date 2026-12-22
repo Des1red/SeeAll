@@ -6,6 +6,10 @@ import {
   existsSync
 } from "node:fs";
 
+import {
+  THEME_COLORS
+} from "../js/theme.js";
+
 const root = new URL("../", import.meta.url);
 
 function read(path) {
@@ -25,13 +29,13 @@ const manifest = JSON.parse(
   read("manifest.json")
 );
 
-function themeColor(name) {
+function themeColor(name, source = theme) {
   const expression = new RegExp(
     `--${name}:\\s*(#[0-9a-f]{6})\\s*;`,
     "i"
   );
 
-  const match = theme.match(expression);
+  const match = source.match(expression);
 
   assert.ok(
     match,
@@ -40,6 +44,69 @@ function themeColor(name) {
 
   return match[1].toLowerCase();
 }
+
+function lightThemeBlock() {
+  const match = theme.match(
+    /html\[data-theme="light"\]\s*\{([\s\S]*?)\}/
+  );
+
+  assert.ok(
+    match,
+    "Missing light theme declaration"
+  );
+
+  return match[1];
+}
+
+test("light theme has sufficient contrast", () => {
+
+  const light = lightThemeBlock();
+  const background = themeColor("bg", light);
+
+  assert.ok(
+    contrast(
+      themeColor("text", light),
+      background
+    ) >= 4.5
+  );
+
+  assert.ok(
+    contrast(
+      themeColor("text-muted", light),
+      background
+    ) >= 4.5
+  );
+
+  assert.ok(
+    contrast(
+      themeColor("accent-text", light),
+      background
+    ) >= 4.5
+  );
+
+  assert.ok(
+    contrast(
+      themeColor("accent-contrast", light),
+      themeColor("accent", light)
+    ) >= 4.5
+  );
+});
+
+test("runtime theme colours match CSS", () => {
+
+  assert.equal(
+    themeColor("bg"),
+    THEME_COLORS.dark
+  );
+
+  assert.equal(
+    themeColor(
+      "bg",
+      lightThemeBlock()
+    ),
+    THEME_COLORS.light
+  );
+});
 
 function luminance(hex) {
   const values = hex

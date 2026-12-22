@@ -2,7 +2,7 @@
    CACHE CONFIGURATION
 ========================================= */
 
-const CACHE_NAME = "seeall-v4.4";
+const CACHE_NAME = "seeall-v4.5";
 
 const CORE_ASSETS = [
 

@@ -1,5 +1,6 @@
 import { views } from "./views/index.js";
 import { DEFAULT_ROUTE } from "./state.js";
+import { navigateTo } from "./navigation.js";
 
 const app = document.getElementById("app");
 
@@ -18,7 +19,7 @@ export async function render(view) {
   const renderer = views[view];
 
   if (!renderer) {
-    window.location.hash = DEFAULT_ROUTE;
+    navigateTo(DEFAULT_ROUTE);
     return;
   }
 

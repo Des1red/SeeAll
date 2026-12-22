@@ -151,7 +151,7 @@
    ANALYTICS
 ========================================= */
 
-.settings-analytics-row {
+.settings-toggle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -161,7 +161,7 @@
   margin-bottom: var(--space-3);
 }
 
-.settings-analytics-label {
+.settings-toggle-label {
   display: flex;
   flex-direction: column;
 

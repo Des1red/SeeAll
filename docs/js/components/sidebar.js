@@ -1,9 +1,12 @@
 import {
   DEFAULT_ROUTE,
-  getRoutes,
   getWorldFilters,
   isWorldRoute
 } from "../state.js";
+import {
+  getCurrentRoute,
+  routeLinkAttributes
+} from "../navigation.js";
 
 import { el } from "./dom.js";
 
@@ -13,11 +16,7 @@ const SECTIONS = [
 ];
 
 function activeRoute() {
-  const hash = window.location.hash.slice(1);
-
-  return getRoutes().includes(hash)
-    ? hash
-    : DEFAULT_ROUTE;
+  return getCurrentRoute();
 }
 
 function ensureVisible(nav, link) {
@@ -85,7 +84,7 @@ function createWorldFilters() {
       el("a", {
         class: "world-filter",
 
-        href: `#${filter.route}`,
+        ...routeLinkAttributes(filter.route),
         "data-route": filter.route,
 
         text: filter.label
@@ -109,7 +108,7 @@ export function renderSidebar() {
     "a",
     {
       class: "sidebar-title",
-      href: `#${DEFAULT_ROUTE}`,
+      ...routeLinkAttributes(DEFAULT_ROUTE),
       "aria-label": "SeeAll home"
     },
     el("img", {
@@ -131,7 +130,7 @@ export function renderSidebar() {
       el("a", {
         class: "sidebar-item",
 
-        href: `#${section.route}`,
+        ...routeLinkAttributes(section.route),
         "data-route": section.route,
 
         text: section.label

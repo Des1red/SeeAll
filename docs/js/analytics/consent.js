@@ -10,6 +10,13 @@ import {
   trackPageView
 } from "./tracker.js";
 
+import {
+  THEME_STORAGE_KEY,
+  isLightTheme,
+  setLightTheme,
+  syncTheme
+} from "../theme.js";
+
 let initialized = false;
 
 /* =========================================
@@ -195,6 +202,63 @@ export function initAnalyticsConsent() {
     ]
   );
 
+  /* ---------- APPEARANCE ---------- */
+
+  const themeStatus = el("span", {
+    class: "settings-status",
+    "aria-live": "polite"
+  });
+
+  const themeToggle = el(
+    "button",
+    {
+      class: "settings-switch",
+
+      type: "button",
+      role: "switch",
+
+      "aria-label": "Light theme",
+      "aria-describedby":
+        "settings-theme-description",
+
+      "aria-checked": "false"
+    },
+    el("span", {
+      class: "settings-switch-thumb"
+    })
+  );
+
+  const themeRow = el(
+    "div",
+    { class: "settings-toggle-row" },
+    [
+      el(
+        "div",
+        { class: "settings-toggle-label" },
+        [
+          el("span", {
+            class: "settings-label",
+            text: "Light theme"
+          }),
+
+          themeStatus
+        ]
+      ),
+
+      themeToggle
+    ]
+  );
+
+  const themeDescription = el("p", {
+    id: "settings-theme-description",
+
+    class: "settings-description",
+
+    text:
+      "Use SeeAll with a lighter editorial palette. " +
+      "Your preference is stored in this browser."
+  });
+
   /* ---------- ANALYTICS TOGGLE ---------- */
 
   const status = el("span", {
@@ -222,11 +286,11 @@ export function initAnalyticsConsent() {
 
   const analyticsRow = el(
     "div",
-    { class: "settings-analytics-row" },
+    { class: "settings-toggle-row" },
     [
       el(
         "div",
-        { class: "settings-analytics-label" },
+        { class: "settings-toggle-label" },
         [
           el("span", {
             class: "settings-label",
@@ -366,6 +430,16 @@ const panel = el(
       id: "settings-install"
     }),
 
+    /* Appearance */
+
+    el("div", {
+      class: "settings-eyebrow",
+      text: "Appearance"
+    }),
+
+    themeRow,
+    themeDescription,
+
     /* Privacy and analytics */
 
     el("div", {
@@ -388,11 +462,26 @@ const panel = el(
   ]
 );
 panel.hidden = true;
+  function refreshTheme() {
+    const light = isLightTheme();
+
+    themeToggle.setAttribute(
+      "aria-checked",
+      String(light)
+    );
+
+    themeStatus.textContent =
+      light ? "Light" : "Dark";
+
+    themeStatus.dataset.enabled =
+      String(light);
+  }
   /* =========================================
      STATE MANAGEMENT
   ========================================= */
 
   function refresh() {
+    refreshTheme();
     const consent = getAnalyticsConsent();
 
     const enabled = consent === "granted";
@@ -586,7 +675,21 @@ panel.hidden = true;
   /* =========================================
      EVENT HANDLERS
   ========================================= */
+  themeToggle.addEventListener(
+    "click",
+    () => {
+      const result = setLightTheme(
+        !isLightTheme()
+      );
 
+      refreshTheme();
+
+      if (!result.saved) {
+        themeStatus.textContent =
+          "Applied for this session";
+      }
+    }
+  );
   settingsButton.addEventListener("click", () => {
     if (panel.hidden) {
       show();
@@ -656,18 +759,35 @@ panel.hidden = true;
 
   /* ---------- CROSS-TAB SYNCHRONIZATION ---------- */
 
-  window.addEventListener("storage", event => {
-    if (
-      event.key === STORAGE_KEYS.consent ||
-      event.key === null
-    ) {
-      syncAnalyticsConsent();
-      refresh();
+  window.addEventListener(
+    "storage",
+    event => {
 
-    } else if (event.key === STORAGE_KEYS.visitor) {
-      refresh();
+      if (
+        event.key === THEME_STORAGE_KEY ||
+        event.key === null
+      ) {
+        syncTheme();
+        refreshTheme();
+      }
+
+      if (
+        event.key === STORAGE_KEYS.consent ||
+        event.key === null
+      ) {
+        syncAnalyticsConsent();
+        refresh();
+
+        return;
+      }
+
+      if (
+        event.key === STORAGE_KEYS.visitor
+      ) {
+        refresh();
+      }
     }
-  });
+  );
 
   /* =========================================
      MOUNT COMPONENTS

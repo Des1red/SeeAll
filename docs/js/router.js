@@ -11,6 +11,10 @@ import {
 import {
   trackPageView
 } from "./analytics/tracker.js";
+import {
+  navigateTo,
+  scrollToTop
+} from "./navigation.js";
 
 export function initRouter() {
   window.addEventListener("hashchange", route);
@@ -23,18 +27,20 @@ function route() {
   const routes = getRoutes();
 
   if (!hash) {
-    window.location.hash = DEFAULT_ROUTE;
+    navigateTo(DEFAULT_ROUTE);
     return;
   }
 
   if (!routes.includes(hash)) {
     emitError("router", `Unknown route "${hash}"`);
 
-    window.location.hash = DEFAULT_ROUTE;
+    navigateTo(DEFAULT_ROUTE);
 
     return;
   }
 
+  scrollToTop();
+  
   if (hash !== getView()) {
     setView(hash);
   }

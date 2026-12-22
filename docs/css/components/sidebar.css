@@ -55,6 +55,14 @@
 
   width: 156px;
   height: auto;
+
+  transition: filter var(--transition);
+}
+
+html[data-theme="light"] .brand-wordmark {
+  filter:
+    brightness(0.42)
+    saturate(0.9);
 }
 
 /* Navigation */

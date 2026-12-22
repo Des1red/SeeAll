@@ -80,14 +80,7 @@
 
   z-index: -1;
 
-  background: linear-gradient(
-    90deg,
-    #292824 0%,
-    rgba(41, 40, 36, 0.98) 24%,
-    rgba(41, 40, 36, 0.82) 43%,
-    rgba(41, 40, 36, 0.28) 72%,
-    rgba(41, 40, 36, 0.05) 100%
-  );
+  background: var(--hero-gradient-desktop);
 }
 
 .editorial-content {
@@ -144,13 +137,7 @@
   }
 
   .editorial-hero::after {
-    background: linear-gradient(
-      0deg,
-      #292824 0%,
-      rgba(41, 40, 36, 0.96) 24%,
-      rgba(41, 40, 36, 0.65) 55%,
-      rgba(41, 40, 36, 0.08) 100%
-    );
+    background: var(--hero-gradient-mobile);
   }
 
   .editorial-content {
