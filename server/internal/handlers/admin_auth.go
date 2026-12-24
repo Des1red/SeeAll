@@ -21,6 +21,14 @@ func AdminLogin(runtime model.Runtime) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 
 		adminSecurityHeaders(w)
+		if !requireMethod(
+			w,
+			r,
+			http.MethodGet,
+			http.MethodPost,
+		) {
+			return
+		}
 		if r.Method == http.MethodGet {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set(
@@ -184,22 +192,6 @@ func AdminLogin(runtime model.Runtime) http.HandlerFunc {
 			return
 		}
 
-		if r.Method != http.MethodPost {
-
-			w.Header().Set(
-				"Allow",
-				"GET, POST",
-			)
-
-			http.Error(
-				w,
-				"method not allowed",
-				http.StatusMethodNotAllowed,
-			)
-
-			return
-		}
-
 		if !adminOriginAllowed(runtime, r) {
 
 			http.Error(
@@ -305,19 +297,7 @@ func AdminLogout(
 
 		adminSecurityHeaders(w)
 
-		if r.Method != http.MethodPost {
-
-			w.Header().Set(
-				"Allow",
-				http.MethodPost,
-			)
-
-			http.Error(
-				w,
-				"method not allowed",
-				http.StatusMethodNotAllowed,
-			)
-
+		if !requireMethod(w, r, http.MethodPost) {
 			return
 		}
 

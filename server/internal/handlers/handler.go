@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -13,7 +12,7 @@ import (
 
 func News(w http.ResponseWriter, r *http.Request) {
 
-	if !validateGET(w, r) {
+	if !requireMethod(w, r, http.MethodGet) {
 		return
 	}
 	start := time.Now()
@@ -49,7 +48,6 @@ func News(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(posts)
+	writeJSON(w, http.StatusOK, posts)
 	devmode.ShowFuncMetrics(t, posts, time.Since(start))
 }

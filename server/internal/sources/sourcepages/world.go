@@ -1,146 +1,20 @@
 package sourcepages
 
-import (
-	"SeeAll/internal/model"
-	"SeeAll/internal/sources"
-	"SeeAll/internal/sources/rss"
-)
+import "SeeAll/internal/model"
 
 func init() {
-	sources.RegisterSource(sources.Source{
-		Name: "Al Jazeera",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://www.aljazeera.com/xml/rss/all.xml",
-				"Al Jazeera",
-				50,
-				false,
-			)
-		},
-	})
 
-	sources.RegisterSource(sources.Source{
-		Name: "BBC",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://feeds.bbci.co.uk/news/world/rss.xml",
-				"BBC",
-				50,
-				false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "Guardian",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://www.theguardian.com/world/rss",
-				"Guardian",
-				50,
-				false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "Reuters",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://www.reutersagency.com/feed/?best-topics=world&post_type=best",
-				"Reuters",
-				50,
-				false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "NPR",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://feeds.npr.org/1001/rss.xml",
-				"NPR",
-				50,
-				false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "The Atlantic",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://www.theatlantic.com/feed/all/",
-				"The Atlantic",
-				50, false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "The New Yorker",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://www.newyorker.com/feed/everything",
-				"The New Yorker",
-				50, false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "Slate",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://slate.com/feeds/all.rss",
-				"Slate",
-				50, false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "Vox",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://www.vox.com/rss/index.xml",
-				"Vox",
-				50, false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "Kottke",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://feeds.kottke.org/main",
-				"Kottke",
-				50, false,
-			)
-		},
-	})
-
-	sources.RegisterSource(sources.Source{
-		Name: "Longreads",
-		Type: model.AudienceDaily,
-		Fetch: func() ([]model.Post, error) {
-			return rss.FetchRSS(
-				"https://longreads.com/feed/",
-				"Longreads",
-				50, false,
-			)
-		},
+	registerRSS(model.AudienceDaily, []rssFeed{
+		{Name: "Al Jazeera", URL: "https://www.aljazeera.com/xml/rss/all.xml"},
+		{Name: "BBC", URL: "https://feeds.bbci.co.uk/news/world/rss.xml"},
+		{Name: "Guardian", URL: "https://www.theguardian.com/world/rss"},
+		{Name: "Reuters", URL: "https://www.reutersagency.com/feed/?best-topics=world&post_type=best"},
+		{Name: "NPR", URL: "https://feeds.npr.org/1001/rss.xml"},
+		{Name: "The Atlantic", URL: "https://www.theatlantic.com/feed/all/"},
+		{Name: "The New Yorker", URL: "https://www.newyorker.com/feed/everything"},
+		{Name: "Slate", URL: "https://slate.com/feeds/all.rss"},
+		{Name: "Vox", URL: "https://www.vox.com/rss/index.xml"},
+		{Name: "Kottke", URL: "https://feeds.kottke.org/main"},
+		{Name: "Longreads", URL: "https://longreads.com/feed/"},
 	})
 }

@@ -1,44 +1,30 @@
 package rss
 
 import (
-	"SeeAll/internal/sources/img"
 	"regexp"
-	"strings"
+
+	"SeeAll/internal/sources/img"
 )
 
 var (
-	imgRegex    = regexp.MustCompile(`(?i)<img[^>]+src="([^"]+)"`)
-	figureRegex = regexp.MustCompile(`(?i)<figure[^>]*>.*?<img[^>]+src="([^"]+)"`)
-	badPatterns = []string{
-		"1x1", "pixel", "tracker", "beacon",
-		"spacer", "blank", "transparent", "ad.",
-	}
+	imgRegex = regexp.MustCompile(
+		`(?i)<img[^>]+src="([^"]+)"`,
+	)
+
+	figureRegex = regexp.MustCompile(
+		`(?i)<figure[^>]*>.*?<img[^>]+src="([^"]+)"`,
+	)
 )
 
-func isUsableImage(u string) bool {
-	if u == "" {
-		return false
-	}
-	lower := strings.ToLower(u)
-	for _, bad := range badPatterns {
-		if strings.Contains(lower, bad) {
-			return false
-		}
-	}
-	// skip tiny tracking gifs/pngs
-	if strings.HasSuffix(lower, ".gif") {
-		return false
-	}
-	return true
-}
-
 func firstUsable(candidates []string) string {
-	for _, c := range candidates {
-		c = img.CleanImageURL(c)
-		if isUsableImage(c) {
-			return c
+
+	for _, raw := range candidates {
+
+		if image := img.CleanImageURL(raw); image != "" {
+			return image
 		}
 	}
+
 	return ""
 }
 

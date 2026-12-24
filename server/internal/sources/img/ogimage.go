@@ -67,23 +67,10 @@ func extractOGImage(
 		return ""
 	}
 
-	imageURL, err := url.Parse(
+	return resolveImageURL(
 		html.UnescapeString(string(match[1])),
+		resp.FinalURL,
 	)
-
-	if err != nil {
-		return ""
-	}
-
-	imageURL = resp.FinalURL.ResolveReference(
-		imageURL,
-	)
-
-	if err := feedhttp.ValidateExternalURL(imageURL); err != nil {
-		return ""
-	}
-
-	return CleanImageURL(imageURL.String())
 }
 
 func ogExpiry(

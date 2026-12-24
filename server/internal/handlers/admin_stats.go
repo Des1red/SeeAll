@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"database/sql"
-	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -30,16 +29,11 @@ func AdminStats(w http.ResponseWriter, r *http.Request) {
 		"no-store",
 	)
 
-	w.Header().Set(
-		"Content-Type",
-		"application/json",
-	)
-
 	if r.Method != http.MethodGet {
 
 		w.Header().Set("Allow", http.MethodGet)
 
-		writeStatsError(
+		writeJSONError(
 			w,
 			http.StatusMethodNotAllowed,
 			"method_not_allowed",
@@ -82,7 +76,7 @@ func AdminStats(w http.ResponseWriter, r *http.Request) {
 
 	if errors.Is(err, analytics.ErrInvalidPeriod) {
 
-		writeStatsError(
+		writeJSONError(
 			w,
 			http.StatusBadRequest,
 			"invalid_period",
@@ -112,9 +106,7 @@ func AdminStats(w http.ResponseWriter, r *http.Request) {
 
 	response.ActiveConnections = metrics.Active()
 
-	if err := json.NewEncoder(w).Encode(response); err != nil {
-		log.Printf("admin stats encode failed: %v", err)
-	}
+	writeJSON(w, http.StatusOK, response)
 }
 
 func collectServerMetrics(
@@ -198,24 +190,9 @@ func statsFailure(
 
 	log.Printf("admin statistics failed: %v", err)
 
-	writeStatsError(
+	writeJSONError(
 		w,
 		http.StatusInternalServerError,
 		"stats_failed",
-	)
-}
-
-func writeStatsError(
-	w http.ResponseWriter,
-	status int,
-	code string,
-) {
-
-	w.WriteHeader(status)
-
-	json.NewEncoder(w).Encode(
-		map[string]string{
-			"error": code,
-		},
 	)
 }

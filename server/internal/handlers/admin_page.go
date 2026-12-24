@@ -36,6 +36,10 @@ func AdminPage(w http.ResponseWriter, r *http.Request) {
 		"no-store",
 	)
 
+	if !requireMethod(w, r, http.MethodGet) {
+		return
+	}
+
 	if r.Method != http.MethodGet {
 
 		w.Header().Set("Allow", http.MethodGet)

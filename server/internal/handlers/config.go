@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"SeeAll/internal/model"
-	"encoding/json"
 	"net/http"
 	"strings"
 )
@@ -16,12 +15,7 @@ func ConfigHandler(runtime model.Runtime) http.HandlerFunc {
 
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		if r.Method != http.MethodGet {
-			http.Error(
-				w,
-				"method not allowed",
-				http.StatusMethodNotAllowed,
-			)
+		if !requireMethod(w, r, http.MethodGet) {
 			return
 		}
 
@@ -38,7 +32,6 @@ func ConfigHandler(runtime model.Runtime) http.HandlerFunc {
 			Analytics: base + "/analytics/event",
 		}
 
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(cfg)
+		writeJSON(w, http.StatusOK, cfg)
 	}
 }

@@ -34,21 +34,12 @@ func analyticsEventHandler(
 
 	return func(w http.ResponseWriter, r *http.Request) {
 
-		w.Header().Set("Cache-Control", "no-store")
-
-		if r.Method != http.MethodPost {
-			w.Header().Set("Allow", http.MethodPost)
-
-			analyticsError(
-				w,
-				http.StatusMethodNotAllowed,
-				"method_not_allowed",
-			)
+		if !requireJSONMethod(w, r, http.MethodPost) {
 			return
 		}
 
 		if !analyticsOriginAllowed(runtime, r) {
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusForbidden,
 				"origin_not_allowed",
@@ -61,7 +52,7 @@ func analyticsEventHandler(
 		)
 
 		if err != nil || contentType != "application/json" {
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusUnsupportedMediaType,
 				"invalid_content_type",
@@ -111,7 +102,7 @@ func analyticsEventHandler(
 
 		if err := analytics.ValidateEvent(&event); err != nil {
 
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusBadRequest,
 				"invalid_event",
@@ -148,28 +139,28 @@ func analyticsEventHandler(
 			w.WriteHeader(http.StatusNoContent)
 
 		case errors.Is(err, analytics.ErrInvalidEvent):
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusBadRequest,
 				"invalid_event",
 			)
 
 		case errors.Is(err, analytics.ErrSessionExpired):
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusConflict,
 				"session_expired",
 			)
 
 		case errors.Is(err, analytics.ErrSessionConflict):
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusConflict,
 				"session_conflict",
 			)
 
 		case errors.Is(err, analytics.ErrEventConflict):
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusConflict,
 				"event_conflict",
@@ -179,7 +170,7 @@ func analyticsEventHandler(
 
 			w.Header().Set("Retry-After", "2")
 
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusServiceUnavailable,
 				"analytics_timeout",
@@ -188,7 +179,7 @@ func analyticsEventHandler(
 		default:
 			log.Printf("analytics record failed: %v", err)
 
-			analyticsError(
+			writeJSONError(
 				w,
 				http.StatusInternalServerError,
 				"analytics_failed",
@@ -223,7 +214,7 @@ func handleAnalyticsDecodeError(
 	var sizeErr *http.MaxBytesError
 
 	if errors.As(err, &sizeErr) {
-		analyticsError(
+		writeJSONError(
 			w,
 			http.StatusRequestEntityTooLarge,
 			"payload_too_large",
@@ -231,32 +222,18 @@ func handleAnalyticsDecodeError(
 		return
 	}
 
-	analyticsError(
+	writeJSONError(
 		w,
 		http.StatusBadRequest,
 		"invalid_json",
 	)
 }
 
-func analyticsError(
-	w http.ResponseWriter,
-	status int,
-	code string,
-) {
-
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-
-	json.NewEncoder(w).Encode(map[string]string{
-		"error": code,
-	})
-}
-
 func analyticsRateLimited(w http.ResponseWriter) {
 
 	w.Header().Set("Retry-After", "2")
 
-	analyticsError(
+	writeJSONError(
 		w,
 		http.StatusTooManyRequests,
 		"rate_limited",
