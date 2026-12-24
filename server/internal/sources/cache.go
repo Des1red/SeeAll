@@ -3,7 +3,6 @@ package sources
 import (
 	"errors"
 	"log"
-	"net/http"
 	"slices"
 	"sync"
 	"time"
@@ -307,11 +306,7 @@ func failureRetryAt(
 
 	if errors.As(err, &statusErr) {
 
-		switch statusErr.StatusCode {
-
-		case http.StatusTooManyRequests,
-			http.StatusForbidden:
-
+		if statusErr.IsForbiddenOrRateLimited() {
 			delay = max(delay, rateLimitDelay)
 		}
 

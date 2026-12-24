@@ -1,11 +1,16 @@
 package sources
 
 import (
+	"errors"
 	"sort"
 	"sync"
 	"time"
 
 	"SeeAll/internal/model"
+)
+
+var ErrAllSourcesFailed = errors.New(
+	"all matching sources failed",
 )
 
 func FetchByType(t string) ([]model.Post, error) {
@@ -38,7 +43,7 @@ func FetchByType(t string) ([]model.Post, error) {
 				time.Now,
 			)
 
-			if err != nil || len(posts) == 0 {
+			if err != nil {
 				return
 			}
 
@@ -50,6 +55,12 @@ func FetchByType(t string) ([]model.Post, error) {
 	wg.Wait()
 
 	close(resultsChan)
+
+	// All senders are done.
+	// A successful empty feed also sends a result.
+	if len(filtered) > 0 && len(resultsChan) == 0 {
+		return nil, ErrAllSourcesFailed
+	}
 
 	var results []model.Post
 

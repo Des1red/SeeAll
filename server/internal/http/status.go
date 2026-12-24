@@ -20,6 +20,15 @@ func (e *StatusError) Error() string {
 	)
 }
 
+func (e *StatusError) IsForbiddenOrRateLimited() bool {
+	return e.StatusCode == http.StatusForbidden ||
+		e.StatusCode == http.StatusTooManyRequests
+}
+
+func (e *StatusError) HasFutureRetry(now time.Time) bool {
+	return e.RetryAt.After(now)
+}
+
 func CheckStatus(resp *http.Response) error {
 
 	if resp.StatusCode >= 200 &&

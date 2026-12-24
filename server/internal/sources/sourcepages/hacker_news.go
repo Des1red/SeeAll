@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
 	"strconv"
 	"strings"
 	"sync"
@@ -115,9 +114,8 @@ func fetchHN() ([]model.Post, error) {
 				var statusErr *feedhttp.StatusError
 
 				if errors.As(err, &statusErr) &&
-					(statusErr.StatusCode == http.StatusTooManyRequests ||
-						statusErr.StatusCode == http.StatusForbidden ||
-						!statusErr.RetryAt.IsZero()) {
+					(statusErr.IsForbiddenOrRateLimited() ||
+						statusErr.HasFutureRetry(time.Now())) {
 
 					mu.Lock()
 
@@ -133,9 +131,7 @@ func fetchHN() ([]model.Post, error) {
 							limited.RetryAt = statusErr.RetryAt
 						}
 
-						if statusErr.StatusCode == http.StatusTooManyRequests ||
-							statusErr.StatusCode == http.StatusForbidden {
-
+						if statusErr.IsForbiddenOrRateLimited() {
 							limited.StatusCode = statusErr.StatusCode
 						}
 					}

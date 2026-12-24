@@ -2,6 +2,7 @@ package img
 
 import (
 	"context"
+	"errors"
 	"html"
 	"net/url"
 	"regexp"
@@ -40,7 +41,7 @@ var (
 func fetchOGImageUncached(
 	ctx context.Context,
 	articleURL string,
-) string {
+) (string, error) {
 
 	resp, err := feedhttp.FetchHTMLPrefix(
 		ctx,
@@ -48,8 +49,15 @@ func fetchOGImageUncached(
 	)
 
 	if err != nil {
-		return ""
+		return "", err
 	}
+
+	return extractOGImage(resp), nil
+}
+
+func extractOGImage(
+	resp *feedhttp.HTMLResponse,
+) string {
 
 	match := ogImageRegex.FindSubmatch(
 		resp.Body,
@@ -78,6 +86,41 @@ func fetchOGImageUncached(
 	return CleanImageURL(imageURL.String())
 }
 
+func ogExpiry(
+	now time.Time,
+	image string,
+	err error,
+) time.Time {
+
+	if image != "" {
+		return now.Add(ogCacheTTL)
+	}
+
+	next := now.Add(ogNegativeTTL)
+
+	var status *feedhttp.StatusError
+
+	if errors.As(err, &status) &&
+		status.RetryAt.After(next) {
+
+		return status.RetryAt
+	}
+
+	return next
+}
+
+func cachedOGImage(key string) (string, bool) {
+
+	ogCacheMu.RLock()
+
+	entry, ok := ogCache[key]
+
+	ogCacheMu.RUnlock()
+
+	return entry.Image,
+		ok && time.Now().Before(entry.ExpiresAt)
+}
+
 func fetchOGImage(
 	ctx context.Context,
 	rawURL string,
@@ -93,14 +136,8 @@ func fetchOGImage(
 
 	key := u.String()
 
-	ogCacheMu.RLock()
-
-	entry, exists := ogCache[key]
-
-	ogCacheMu.RUnlock()
-
-	if exists && time.Now().Before(entry.ExpiresAt) {
-		return entry.Image
+	if image, ok := cachedOGImage(key); ok {
+		return image
 	}
 
 	select {
@@ -114,20 +151,35 @@ func fetchOGImage(
 		return ""
 	}
 
-	result := fetchOGImageUncached(ctx, key)
+	// Another request may have populated the cache
+	// while this request was waiting for a slot.
+	if image, ok := cachedOGImage(key); ok {
+		return image
+	}
+
+	result, err := fetchOGImageUncached(ctx, key)
 
 	if ctx.Err() != nil {
 		return result
 	}
 
-	ttl := ogCacheTTL
-
-	if result == "" {
-		ttl = ogNegativeTTL
-	}
+	expires := ogExpiry(
+		time.Now(),
+		result,
+		err,
+	)
 
 	ogCacheMu.Lock()
 	defer ogCacheMu.Unlock()
+
+	// Preserve a concurrent success or longer cooldown.
+	if old, ok := ogCache[key]; ok &&
+		result == "" &&
+		time.Now().Before(old.ExpiresAt) &&
+		(old.Image != "" || old.ExpiresAt.After(expires)) {
+
+		return old.Image
+	}
 
 	if _, exists := ogCache[key]; !exists &&
 		len(ogCache) >= ogCacheLimit {
@@ -140,7 +192,7 @@ func fetchOGImage(
 
 	ogCache[key] = ogCacheEntry{
 		Image:     result,
-		ExpiresAt: time.Now().Add(ttl),
+		ExpiresAt: expires,
 	}
 
 	return result

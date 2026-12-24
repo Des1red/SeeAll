@@ -161,3 +161,38 @@ func TestParseRetryAfter(t *testing.T) {
 		})
 	}
 }
+
+func TestStatusRetrySignals(t *testing.T) {
+
+	now := time.Unix(1000, 0)
+
+	for _, tt := range []struct {
+		code            int
+		seconds         int
+		limited, future bool
+	}{
+		{403, 0, true, false},
+		{429, 120, true, true},
+		{503, -1, false, false},
+		{503, 0, false, false},
+		{503, 120, false, true},
+	} {
+
+		e := &StatusError{
+			StatusCode: tt.code,
+
+			RetryAt: now.Add(
+				time.Duration(tt.seconds) * time.Second,
+			),
+		}
+
+		if e.IsForbiddenOrRateLimited() != tt.limited ||
+			e.HasFutureRetry(now) != tt.future {
+
+			t.Fatalf(
+				"unexpected retry signals for %+v",
+				tt,
+			)
+		}
+	}
+}

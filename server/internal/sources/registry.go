@@ -9,8 +9,6 @@ type Source struct {
 
 	Fetch func() ([]model.Post, error)
 
-	BrowserHeaders bool
-
 	cache *sourceCache
 }
 

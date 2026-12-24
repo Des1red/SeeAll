@@ -10,40 +10,39 @@ import (
 	"time"
 )
 
-func TestClientForProfile(t *testing.T) {
+func TestProfileConfig(t *testing.T) {
 
-	tests := []struct {
+	for _, tt := range []struct {
 		profile RequestProfile
 		timeout time.Duration
+		limit   int64
+		agent   string
 	}{
-		{ProfileFeed, 8 * time.Second},
-		{ProfileJSON, 4 * time.Second},
-	}
+		{ProfileFeed, 8 * time.Second, 4 << 20, UserAgent},
+		{ProfileFeedBrowserCompatible, 8 * time.Second, 4 << 20, "Mozilla/5.0"},
+		{ProfileJSON, 4 * time.Second, 1 << 20, UserAgent},
+	} {
 
-	for _, tt := range tests {
-
-		client, err := clientForProfile(tt.profile)
+		cfg, err := tt.profile.config()
 
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if client.Timeout != tt.timeout {
+		again, err := tt.profile.config()
+
+		if err != nil ||
+			cfg.client == nil ||
+			cfg.client != again.client ||
+			cfg.client.Timeout != tt.timeout ||
+			cfg.limit != tt.limit ||
+			cfg.userAgent != tt.agent {
+
 			t.Fatalf(
-				"expected timeout %v, got %v",
-				tt.timeout,
-				client.Timeout,
+				"unexpected config for profile %d: %+v",
+				tt.profile,
+				cfg,
 			)
-		}
-
-		second, err := clientForProfile(tt.profile)
-
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		if client != second {
-			t.Fatal("HTTP client was not reused")
 		}
 	}
 }

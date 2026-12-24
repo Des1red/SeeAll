@@ -16,33 +16,13 @@ var ErrResponseTooLarge = errors.New(
 	"HTTP response exceeds size limit",
 )
 
-func responseLimit(
-	profile RequestProfile,
-) (int64, error) {
-
-	switch profile {
-
-	case ProfileFeed, ProfileFeedBrowserCompatible:
-		return maxFeedBytes, nil
-
-	case ProfileJSON:
-		return maxJSONBytes, nil
-
-	default:
-		return 0, fmt.Errorf(
-			"unsupported HTTP response profile: %d",
-			profile,
-		)
-	}
-}
-
 func Fetch(
 	ctx context.Context,
 	url string,
 	profile RequestProfile,
 ) ([]byte, error) {
 
-	req, err := NewGETRequest(
+	req, cfg, err := prepareGET(
 		ctx,
 		url,
 		profile,
@@ -52,19 +32,9 @@ func Fetch(
 		return nil, err
 	}
 
-	client, err := clientForProfile(profile)
+	limit := cfg.limit
 
-	if err != nil {
-		return nil, err
-	}
-
-	limit, err := responseLimit(profile)
-
-	if err != nil {
-		return nil, err
-	}
-
-	resp, err := client.Do(req)
+	resp, err := cfg.client.Do(req)
 
 	if err != nil {
 		return nil, err

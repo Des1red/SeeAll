@@ -1,6 +1,7 @@
 package sources
 
 import (
+	"errors"
 	"testing"
 
 	"SeeAll/internal/model"
@@ -123,5 +124,72 @@ func TestFetchAllNews(t *testing.T) {
 
 	if calls[techIndex] != 1 {
 		t.Fatal("technology cache was not reused")
+	}
+}
+
+func TestFetchByTypeFailures(t *testing.T) {
+
+	original := sources
+
+	defer func() {
+		sources = original
+	}()
+
+	sources = nil
+
+	RegisterSource(Source{
+		Name: "offline",
+		Type: "demo",
+
+		Fetch: func() ([]model.Post, error) {
+			return nil, errors.New("offline")
+		},
+	})
+
+	if _, err := FetchByType("demo"); !errors.Is(
+		err,
+		ErrAllSourcesFailed,
+	) {
+		t.Fatalf("expected full failure, got %v", err)
+	}
+
+	RegisterSource(Source{
+		Name: "empty",
+		Type: "demo",
+
+		Fetch: func() ([]model.Post, error) {
+			return []model.Post{}, nil
+		},
+	})
+
+	if posts, err := FetchByType("demo"); err != nil ||
+		len(posts) != 0 {
+
+		t.Fatalf(
+			"valid empty response: %v, %v",
+			posts,
+			err,
+		)
+	}
+
+	RegisterSource(Source{
+		Name: "online",
+		Type: "demo",
+
+		Fetch: func() ([]model.Post, error) {
+			return []model.Post{
+				{URL: "https://example.org/article"},
+			}, nil
+		},
+	})
+
+	if posts, err := FetchByType("demo"); err != nil ||
+		len(posts) != 1 {
+
+		t.Fatalf(
+			"partial success: %v, %v",
+			posts,
+			err,
+		)
 	}
 }

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -25,8 +26,26 @@ func News(w http.ResponseWriter, r *http.Request) {
 	}
 
 	posts, err := sources.FetchByType(t)
+
+	if errors.Is(err, sources.ErrAllSourcesFailed) {
+
+		http.Error(
+			w,
+			"failed to fetch sources",
+			http.StatusBadGateway,
+		)
+
+		return
+	}
+
 	if err != nil {
-		http.Error(w, "failed to fetch sources", http.StatusInternalServerError)
+
+		http.Error(
+			w,
+			"failed to fetch sources",
+			http.StatusInternalServerError,
+		)
+
 		return
 	}
 

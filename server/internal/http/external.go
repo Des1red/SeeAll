@@ -20,11 +20,13 @@ func FetchHTMLPrefix(
 	rawURL string,
 ) (*HTMLResponse, error) {
 
-	req, err := http.NewRequestWithContext(
+	const accept = "text/html, application/xhtml+xml;q=0.9, */*;q=0.1"
+
+	req, err := newGET(
 		ctx,
-		http.MethodGet,
 		rawURL,
-		nil,
+		UserAgent,
+		accept,
 	)
 
 	if err != nil {
@@ -34,12 +36,6 @@ func FetchHTMLPrefix(
 	if err := ValidateExternalURL(req.URL); err != nil {
 		return nil, err
 	}
-
-	req.Header.Set("User-Agent", UserAgent)
-	req.Header.Set(
-		"Accept",
-		"text/html, application/xhtml+xml;q=0.9, */*;q=0.1",
-	)
 
 	resp, err := externalClient.Do(req)
 
