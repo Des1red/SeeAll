@@ -29,16 +29,7 @@ func AdminStats(w http.ResponseWriter, r *http.Request) {
 		"no-store",
 	)
 
-	if r.Method != http.MethodGet {
-
-		w.Header().Set("Allow", http.MethodGet)
-
-		writeJSONError(
-			w,
-			http.StatusMethodNotAllowed,
-			"method_not_allowed",
-		)
-
+	if !requireJSONMethod(w, r, http.MethodGet) {
 		return
 	}
 

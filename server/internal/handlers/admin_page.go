@@ -40,19 +40,6 @@ func AdminPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if r.Method != http.MethodGet {
-
-		w.Header().Set("Allow", http.MethodGet)
-
-		http.Error(
-			w,
-			"method not allowed",
-			http.StatusMethodNotAllowed,
-		)
-
-		return
-	}
-
 	random := make([]byte, 16)
 
 	if _, err := rand.Read(random); err != nil {
