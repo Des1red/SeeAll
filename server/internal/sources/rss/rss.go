@@ -2,16 +2,11 @@ package rss
 
 import (
 	"encoding/xml"
-	"net/http"
 	"time"
 
 	"SeeAll/internal/model"
 	"SeeAll/internal/sources/normalizer"
 )
-
-var httpClient = &http.Client{
-	Timeout: 8 * time.Second,
-}
 
 type rssItem struct {
 	Title          string `xml:"title"`

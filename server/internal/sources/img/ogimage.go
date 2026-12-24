@@ -3,13 +3,12 @@ package img
 import (
 	"context"
 	"html"
-	"io"
-	"net/http"
 	"net/url"
 	"regexp"
 	"sync"
 	"time"
 
+	feedhttp "SeeAll/internal/http"
 	"SeeAll/internal/model"
 )
 
@@ -25,8 +24,6 @@ const (
 var ogImageRegex = regexp.MustCompile(
 	`(?i)<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)`,
 )
-
-var ogClient = newOGClient()
 
 var ogSlots = make(chan struct{}, ogMaxConcurrent)
 
@@ -45,42 +42,18 @@ func fetchOGImageUncached(
 	articleURL string,
 ) string {
 
-	req, err := http.NewRequestWithContext(
+	resp, err := feedhttp.FetchHTMLPrefix(
 		ctx,
-		http.MethodGet,
 		articleURL,
-		nil,
 	)
 
 	if err != nil {
 		return ""
 	}
 
-	if err := validateOGURL(req.URL); err != nil {
-		return ""
-	}
-
-	resp, err := ogClient.Do(req)
-
-	if err != nil {
-		return ""
-	}
-
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return ""
-	}
-
-	body, err := io.ReadAll(
-		io.LimitReader(resp.Body, 65536),
+	match := ogImageRegex.FindSubmatch(
+		resp.Body,
 	)
-
-	if err != nil {
-		return ""
-	}
-
-	match := ogImageRegex.FindSubmatch(body)
 
 	if len(match) < 2 {
 		return ""
@@ -94,11 +67,11 @@ func fetchOGImageUncached(
 		return ""
 	}
 
-	imageURL = resp.Request.URL.ResolveReference(
+	imageURL = resp.FinalURL.ResolveReference(
 		imageURL,
 	)
 
-	if err := validateOGURL(imageURL); err != nil {
+	if err := feedhttp.ValidateExternalURL(imageURL); err != nil {
 		return ""
 	}
 
@@ -112,7 +85,7 @@ func fetchOGImage(
 
 	u, err := url.Parse(rawURL)
 
-	if err != nil || validateOGURL(u) != nil {
+	if err != nil || feedhttp.ValidateExternalURL(u) != nil {
 		return ""
 	}
 

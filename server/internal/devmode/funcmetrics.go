@@ -32,7 +32,6 @@ func ShowFuncMetrics(
 	)
 
 	fmt.Println("RSS:", usage.RSS)
-	fmt.Println("JSONRSS:", usage.JSONRSS)
 	fmt.Println("ATOM:", usage.Atom)
 	fmt.Println("-------------------")
 

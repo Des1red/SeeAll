@@ -1,4 +1,4 @@
-package img
+package http
 
 import (
 	"net/netip"
@@ -49,7 +49,7 @@ func TestIsPublicIP(t *testing.T) {
 	}
 }
 
-func TestValidateOGURL(t *testing.T) {
+func TestValidateExternalURL(t *testing.T) {
 
 	tests := []struct {
 		raw     string
@@ -79,7 +79,7 @@ func TestValidateOGURL(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			allowed := validateOGURL(u) == nil
+			allowed := ValidateExternalURL(u) == nil
 
 			if allowed != tt.allowed {
 				t.Errorf(

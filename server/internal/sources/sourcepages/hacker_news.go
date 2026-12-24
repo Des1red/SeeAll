@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -28,10 +27,6 @@ const (
 	HN_TIMEOUT = 8 * time.Second
 )
 
-var hnClient = &http.Client{
-	Timeout: 4 * time.Second,
-}
-
 type hnItem struct {
 	ID      int    `json:"id"`
 	Title   string `json:"title"`
@@ -49,32 +44,17 @@ func fetchHNJSON(
 	target any,
 ) error {
 
-	req, err := http.NewRequestWithContext(
+	data, err := feedhttp.Fetch(
 		ctx,
-		http.MethodGet,
 		url,
-		nil,
+		feedhttp.ProfileJSON,
 	)
 
 	if err != nil {
 		return err
 	}
 
-	resp, err := hnClient.Do(req)
-
-	if err != nil {
-		return err
-	}
-
-	defer resp.Body.Close()
-
-	if err := feedhttp.CheckStatus(resp); err != nil {
-		return err
-	}
-
-	return json.NewDecoder(
-		io.LimitReader(resp.Body, 1<<20),
-	).Decode(target)
+	return json.Unmarshal(data, target)
 }
 
 func fetchHN() ([]model.Post, error) {

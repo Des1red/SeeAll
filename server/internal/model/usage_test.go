@@ -24,7 +24,6 @@ func TestFuncUsageConcurrent(t *testing.T) {
 			defer wg.Done()
 
 			RecordRSSUsage()
-			RecordJSONRSSUsage()
 			RecordAtomUsage()
 		}()
 	}
@@ -38,14 +37,6 @@ func TestFuncUsageConcurrent(t *testing.T) {
 			"expected %d RSS uses, got %d",
 			workers,
 			usage.RSS,
-		)
-	}
-
-	if usage.JSONRSS != workers {
-		t.Fatalf(
-			"expected %d JSON-RSS uses, got %d",
-			workers,
-			usage.JSONRSS,
 		)
 	}
 

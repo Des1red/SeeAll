@@ -1,16 +1,13 @@
 package rss
 
 import (
+	"context"
 	"encoding/xml"
 	"fmt"
-	"io"
-	"net/http"
 
 	feedhttp "SeeAll/internal/http"
 	"SeeAll/internal/model"
 )
-
-const maxFeedBytes = 4 << 20
 
 func FetchRSS(
 	url string,
@@ -19,43 +16,30 @@ func FetchRSS(
 	browser bool,
 ) ([]model.Post, error) {
 
-	req, err := http.NewRequest(
-		http.MethodGet,
-		url,
-		nil,
-	)
-
-	if err != nil {
-		return nil, err
-	}
+	profile := feedhttp.ProfileFeed
 
 	if browser {
-		req.Header.Set("User-Agent", "Mozilla/5.0")
+		profile = feedhttp.ProfileFeedBrowserCompatible
 	}
 
-	resp, err := httpClient.Do(req)
-
-	if err != nil {
-		return nil, err
-	}
-
-	defer resp.Body.Close()
-
-	if err := feedhttp.CheckStatus(resp); err != nil {
-		return nil, err
-	}
-
-	data, err := io.ReadAll(
-		io.LimitReader(resp.Body, maxFeedBytes+1),
+	data, err := feedhttp.Fetch(
+		context.Background(),
+		url,
+		profile,
 	)
 
 	if err != nil {
 		return nil, err
 	}
 
-	if len(data) > maxFeedBytes {
-		return nil, fmt.Errorf("feed exceeds size limit")
-	}
+	return parseFeed(data, source, max)
+}
+
+func parseFeed(
+	data []byte,
+	source string,
+	max int,
+) ([]model.Post, error) {
 
 	var rss genericRSS
 

@@ -1,4 +1,4 @@
-package img
+package http
 
 import (
 	"context"
@@ -63,7 +63,7 @@ func isPublicIP(ip netip.Addr) bool {
 	return true
 }
 
-func validateOGURL(u *url.URL) error {
+func ValidateExternalURL(u *url.URL) error {
 
 	if u == nil ||
 		u.Hostname() == "" ||
@@ -190,7 +190,7 @@ func dialPublic(
 	return nil, lastErr
 }
 
-func newOGClient() *http.Client {
+func newExternalClient() *http.Client {
 
 	return &http.Client{
 		Timeout: 3 * time.Second,
@@ -215,7 +215,7 @@ func newOGClient() *http.Client {
 				return fmt.Errorf("too many redirects")
 			}
 
-			return validateOGURL(req.URL)
+			return ValidateExternalURL(req.URL)
 		},
 	}
 }

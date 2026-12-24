@@ -3,9 +3,8 @@ package model
 import "sync"
 
 type FuncUsage struct {
-	RSS     int
-	JSONRSS int
-	Atom    int
+	RSS  int
+	Atom int
 }
 
 var funcUsage = struct {
@@ -19,14 +18,6 @@ func RecordRSSUsage() {
 	defer funcUsage.mu.Unlock()
 
 	funcUsage.value.RSS++
-}
-
-func RecordJSONRSSUsage() {
-
-	funcUsage.mu.Lock()
-	defer funcUsage.mu.Unlock()
-
-	funcUsage.value.JSONRSS++
 }
 
 func RecordAtomUsage() {
