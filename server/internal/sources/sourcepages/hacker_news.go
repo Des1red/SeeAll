@@ -11,15 +11,12 @@ import (
 	"time"
 
 	"SeeAll/internal/model"
-	"SeeAll/internal/sources"
 	"SeeAll/internal/sources/normalizer"
 
 	feedhttp "SeeAll/internal/http"
 )
 
 const (
-	HN_TOP         = "https://hacker-news.firebaseio.com/v0/topstories.json"
-	HN_ITEM        = "https://hacker-news.firebaseio.com/v0/item/"
 	HN_MAX         = 50
 	HN_CONCURRENCY = 10
 
@@ -191,13 +188,4 @@ func fetchHN() ([]model.Post, error) {
 	}
 
 	return posts, nil
-}
-
-func init() {
-	sources.RegisterSource(sources.Source{
-		Name:   "HackerNews",
-		Type:   model.AudienceGeneral,
-		Policy: sources.PolicyModerate,
-		Fetch:  fetchHN,
-	})
 }

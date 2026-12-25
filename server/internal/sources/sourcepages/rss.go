@@ -16,6 +16,7 @@ type rssFeed struct {
 }
 
 func (f rssFeed) fetch() ([]model.Post, error) {
+
 	return rss.FetchRSS(
 		f.URL,
 		f.Name,
@@ -30,6 +31,7 @@ func registerRSS(category string, feeds []rssFeed) {
 
 		sources.RegisterSource(sources.Source{
 			Name:   f.Name,
+			URL:    f.URL,
 			Type:   category,
 			Policy: f.Policy,
 			Fetch:  f.fetch,

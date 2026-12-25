@@ -4,6 +4,7 @@ import "SeeAll/internal/model"
 
 type Source struct {
 	Name   string
+	URL    string
 	Type   string
 	Policy FetchPolicy
 
